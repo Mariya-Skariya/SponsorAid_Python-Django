@@ -1,0 +1,149 @@
+{% load static %}
+{% include "Sponsor/header.html" %}
+
+<style>
+    .container {
+        width: 90%;
+        margin: auto;
+        padding: 20px;
+    }
+
+    h2 {
+        text-align: center;
+        color: rgb(123, 122, 161);
+        font-size: 26px;
+        margin-bottom: 20px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+        background-color: #fff;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    th, td {
+        padding: 15px;
+        text-align: center;
+        border: 1px solid #ddd;
+    }
+
+    th {
+        background-color: #414640;
+        color: white;
+        font-size: 18px;
+    }
+
+    td {
+        background-color: #fffaf0;
+        font-size: 16px;
+    }
+
+    p {
+        text-align: center;
+        font-size: 18px;
+        color: #d9534f;
+    }
+</style>
+
+<div class="container">
+    <form action="{% url 'sponsor_request' %}" method="POST" id="sponsor-form">
+        {% csrf_token %}
+        <input type="hidden" name="postid" id="postid">
+        <h2>College - {{ college.collegename }}</h2>
+
+        {% if postrequests %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Category</th>
+                    <th>Post Description</th>
+                    <th>Total Student Count</th>
+                    <th>Amount Per Head</th>
+                    <th>Send</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in postrequests %}
+                <tr>
+                    <td>{{ p.categoryname }}</td>  <!-- ✅ Shows Course Name if categoryid=1 -->
+                    <td>{{ p.postdescription }}</td>
+                    <td>{{ p.studentcount }}</td>
+                    <td>₹{{ p.amount }}</td> <!-- ✅ Shows Correct Amount -->
+                    <td>
+                        <button type="button" onclick="showPopup('{{ p.postid }}', '{{ p.amount }}', '{{ p.studentcount }}')" 
+    style="padding: 8px 12px; font-size: 16px; background-color: #5ca24e; color: white; border: none; border-radius: 4px; cursor: pointer;">
+    Request
+</button>
+
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        {% else %}
+            <p>No sponsorship posts available.</p>
+        {% endif %}
+   
+</div>
+
+<!-- Popup Modal -->
+<div id="popup-modal" style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); padding: 20px; width: 400px; background-color: #f9f9f9; box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.2); border-radius: 8px; z-index: 1000; border: 1px solid #ddd;">
+    <h3 style="margin-bottom: 16px; font-size: 20px; font-weight: 600; color: #333;">Enter Student Count</h3>
+    <label for="student-count" style="font-size: 16px; color: #555;">Student Count:</label>
+    <input type="number"name ="student_count" id="student-count" style="width: 100%; padding: 10px; margin: 10px 0 20px; border: 1px solid #ccc; border-radius: 4px; font-size: 16px;" min="1" oninput="calculateTotal()">
+    <p style="font-size: 16px; color: #333;">Total Amount: <span id="total-amount" style="font-weight: 600;">₹0</span></p>
+    <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+        <button type="button" onclick="submitRequest()" style="padding: 10px 16px; font-size: 16px; background-color: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; transition: background-color 0.2s ease;">OK</button>
+        <button type="button" onclick="closePopup()" style="padding: 10px 16px; font-size: 16px; background-color: #6c757d; color: white; border: none; border-radius: 5px; cursor: pointer; transition: background-color 0.2s ease;">Cancel</button>
+    </div>
+</div>
+</form>
+<script>
+    var currentPostId;
+var amountPerHead;
+var currentMaxCount;
+
+function showPopup(postId, amount, maxCount) {
+    currentPostId = postId;
+    amountPerHead = parseFloat(amount);
+    currentMaxCount = parseInt(maxCount, 10); // ✅ Fix: Ensure maxCount is correctly passed and parsed
+
+    document.getElementById("student-count").value = "";
+    document.getElementById("total-amount").textContent = "₹0";
+    document.getElementById("popup-modal").style.display = "block";
+}
+
+function calculateTotal() {
+    const studentCount = parseInt(document.getElementById("student-count").value, 10);
+    const totalAmount = studentCount * amountPerHead;
+    document.getElementById("total-amount").textContent = "₹" + (isNaN(totalAmount) ? 0 : totalAmount);
+}
+
+function closePopup() {
+    document.getElementById("popup-modal").style.display = "none";
+}
+
+function submitRequest() {
+    const studentCount = parseInt(document.getElementById("student-count").value, 10);
+    
+    if (isNaN(studentCount) || studentCount < 1) {
+        alert("Please enter a valid student count.");
+        return;
+    }
+    
+    if (studentCount > currentMaxCount) { // ✅ Fix: Ensure maxCount is being used
+        alert("Not possible. You cannot enter more than " + currentMaxCount + " students.");
+        return;
+    }
+
+    document.getElementById("postid").value = currentPostId;
+    closePopup();
+    document.getElementById("sponsor-form").submit();
+}
+
+</script>

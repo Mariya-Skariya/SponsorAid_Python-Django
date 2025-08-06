@@ -1,0 +1,117 @@
+{% load static %}
+{% include "College/header.html" %}
+
+
+ 
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assign Students</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .container {
+            max-width: 800px;
+            margin-top: 50px;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        .heading-box {
+            text-align: center;
+            font-weight: bold;
+            font-size: 28px;
+            color: #343a40;
+            margin-bottom: 20px;
+        }
+        .form-check-label {
+            font-weight: 500;
+        }
+        .register-button-container {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .btn-warning {
+            padding: 10px 30px;
+            font-size: 16px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1 class="heading-box">Assign Students</h1>
+    
+    <form action="{% url 'studentassign_process' id %}" method="POST">
+        {% csrf_token %}
+        
+        <div class="mb-3">
+            <label for="studentcount" class="form-label fw-bold">Total Students</label>
+            <input type="number" name="studentcount" id="studentcount" class="form-control" value="{{ student_count }}" readonly>
+        </div>
+
+        <div class="mb-4">
+            <h5 class="fw-bold">Select Students to Assign</h5>
+            <div class="row">
+                {% for student in students %}
+                    <div class="col-md-6 col-lg-4 mb-2">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="assigned_students" id="student_{{ student.studentid }}" value="{{ student.studentid }}">
+                            <label class="form-check-label" for="student_{{ student.studentid }}">
+                                {{ student.studentname }}
+                            </label>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="col-12 text-center">
+                        <p class="text-muted">No students found for this post.</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="register-button-container">
+            <button type="submit" id="form-submit" class="btn btn-warning">Assign Students</button>
+        </div>
+    </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+
+
+  
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const form = document.querySelector("form");
+  
+      form.addEventListener("submit", function (event) {
+        
+        const studentCountInput = document.getElementById("studentcount");
+        const maxStudentCount = parseInt(studentCountInput.value);
+  
+        
+        const selectedStudents = document.querySelectorAll("input[name='assigned_students']:checked").length;
+  
+        
+        if (selectedStudents > maxStudentCount) {
+          alert(`You can only assign ${maxStudentCount} students. You have selected ${selectedStudents} students.`);
+          event.preventDefault(); // Stop form submission
+        }
+      });
+    });
+  </script>
+  
+
+</body>
+
+</html>

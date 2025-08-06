@@ -1,0 +1,238 @@
+{% load static %}
+{% include "College/header.html" %}
+
+<div class="content-wrapper">
+    <div class="row mb-2">
+        <div class="col-lg-12 mb-4">
+            <div class="category-view-box bg-ash p-4 rounded">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="heading-box bg-ash text-dark text-center p-3 mb-4 rounded">
+                            <h5 class="card-title mb-0">View Student</h5>
+                        </div>
+
+                        <form class="mb-3 text-center">
+                            <label for="categorySelect" class="form-label">Select Category:</label>
+                            <select id="categorySelect" name="categoryid" class="form-select w-50 d-inline-block">
+                                <option value="">-- Select a Category --</option>
+                                {% for category in categories %}
+                                    <option value="{{ category.categoryid }}">{{ category.categoryname }}</option>
+                                {% endfor %}
+                            </select>
+                            <br><br>
+
+                            <div class="col-lg-12 text-center" id="course-container" style="display: none;">
+                                <label for="course" class="form-label">Choose Course:</label>
+                                <select name="courseid" class="form-select w-50 d-inline-block" id="course">
+                                    <option value="">---Select Course---</option>
+                                </select>
+                            </div>
+                            <br>
+
+                            <!-- Delete Confirmation Modal -->
+                            <div class="modal fade" id="deleteConfirmModal" tabindex="-1" role="dialog" aria-labelledby="deleteModalLabel" aria-hidden="true">
+                                <div class="modal-dialog" role="document">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title" id="deleteModalLabel">Confirm Deletion</h5>
+                                            <button type="button" class="close btn-secondary" data-dismiss="modal" aria-label="Close">
+                                                <span aria-hidden="true">&times;</span>
+                                            </button>
+                                        </div>
+                                        <div class="modal-body">
+                                            Are you sure you want to delete this student?
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary">Cancel</button>
+                                            <a id="confirmDeleteBtn" href="#" class="btn btn-danger">Delete</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="table-responsive" id="category-student-table" style="display: none;">
+                                <table class="table table-bordered table-striped">
+                                    <thead class="bg-blue text-white">
+                                        <tr>
+                                            <th>Sl No</th>
+                                            <th>Student Name</th>
+                                            <th>Email</th>
+                                            <th>Contact</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="category-student-body"></tbody>
+                                </table>
+                            </div>
+                        </form>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- jQuery -->
+<script src="{% static 'Admin/jquery-3.7.1.min.js' %}"></script>
+<script>
+$(document).ready(function() {
+    $.ajaxSetup({
+        headers: { "X-CSRFToken": '{{ csrf_token }}' }
+    });
+
+    $('#categorySelect').change(function() {
+        var categoryid = $(this).val();
+        var courseContainer = $('#course-container');
+        var courseDropdown = $('#course');
+        var tableBody = $('#category-student-body');
+
+        courseContainer.hide();
+        courseDropdown.empty();
+        $('#category-student-table').hide();
+        tableBody.empty();
+
+        if (categoryid === "1") {
+            $.ajax({
+                type: "POST",
+                url: '{% url "get_courses" %}',  
+                data: { "categoryid": categoryid },
+                dataType: "json",
+                success: function(response) {
+                    courseContainer.show();
+                    courseDropdown.append('<option value="">---Select Course---</option>');
+                    $.each(response.courses, function(i, course) {
+                        courseDropdown.append('<option value="' + course.courseid + '">' + course.coursename + '</option>');
+                    });
+                },
+                error: function(xhr, status, error) {
+                    console.error("AJAX Error:", error);
+                }
+            });
+        } else if (categoryid) { 
+            fetchStudents(categoryid, "");
+        }
+    });
+
+    $('#course').change(function() {
+        var courseid = $(this).val();
+        var categoryid = $('#categorySelect').val(); 
+
+        if (courseid) {
+            fetchStudents(categoryid, courseid);
+        } else {
+            $('#category-student-table').hide();
+        }
+    });
+
+    function fetchStudents(categoryid, courseid) {
+        $.ajax({
+            type: "POST",
+            url: '{% url "get_students" %}',  
+            data: { "categoryid": categoryid, "courseid": courseid },
+            dataType: "json",
+            success: function(response) {
+                var tableBody = $('#category-student-body');
+                tableBody.empty();
+
+                if (response.students.length > 0) {
+                    $.each(response.students, function(i, student) {
+                        tableBody.append(`
+                            <tr>
+                                <td>${i + 1}</td>
+                                <td>${student.studentname}</td>
+                                <td>${student.email}</td>
+                                <td>${student.contact}</td>
+                                <td>
+                                    <a href="/collegeapp/editstudent/${student.studentid}" class="btn btn-sm btn-warning">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <a href="#" class="btn btn-sm btn-danger delete-btn" data-id="${student.studentid}">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        `);
+                    });
+                    $('#category-student-table').show();
+                } else {
+                    tableBody.append('<tr><td colspan="5" class="text-center text-danger">No students found</td></tr>');
+                    $('#category-student-table').show();
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error("AJAX Error:", error);
+            }
+        });
+    }
+
+    $(document).on("click", ".delete-btn", function(e) {
+        e.preventDefault();
+        var studentid = $(this).data("id");
+
+        if (!studentid) {
+            alert("Error: Invalid Student ID.");
+            return;
+        }
+
+        let deleteUrl = '/collegeapp/deletestudent/' + encodeURIComponent(studentid) + '/';
+        $("#confirmDeleteBtn").attr("href", deleteUrl);
+        $("#deleteConfirmModal").modal("show");
+    });
+
+    $(".btn-secondary").click(function () {
+        $("#deleteConfirmModal").modal("hide");
+    });
+
+    $("#deleteConfirmModal").on("hidden.bs.modal", function () {
+        $("#confirmDeleteBtn").attr("href", "#");
+    });
+});
+</script>
+
+{% include "College/footer.html" %}
+
+<!-- Styling -->
+<style>
+    .form-select {
+        padding: 8px;
+        border-radius: 6px;
+        border: 1px solid #007bff;
+    }
+
+    .btn-danger {
+        padding: 6px 12px;
+        background-color: #007bff;
+        border-color: #007bff;
+        color: white;
+    }
+
+    .btn-danger:hover {
+        background-color: #0056b3;
+        border-color: #0056b3;
+    }
+
+    .category-view-box {
+        background-color: #d3d3d3;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .heading-box {
+        background-color: #d3d3d3;
+        border-radius: 8px;
+    }
+
+    .table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .table-bordered {
+        border: 2px solid #007bff;
+    }
+
+    .bg-blue {
+        background-color: #007bff !important;
+    }
+</style>

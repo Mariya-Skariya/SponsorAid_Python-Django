@@ -1,0 +1,135 @@
+{% load static %}
+{% include "Sponsor/header.html" %}
+
+<div class="content-wrapper">
+    <div class="row mb-4">
+        <div class="col-lg-12">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <div class="heading-box bg-light text-dark text-center p-3 mb-4 rounded">
+                        <h4 class="card-title mb-0">Request Status</h4>
+                    </div>
+
+                    {% if requests %}
+                        {% if requests|length == 1 and requests.0.status == "view" %}
+                            <p class="text-center text-danger fw-bold">No requests have been sent yet.</p>
+                        {% else %}
+                            <div class="table-responsive">
+                                <table class="table table-hover table-bordered">
+                                    <thead class="table-dark text-white">
+                                        <tr>
+                                            <th>Sl No</th>
+                                            <th>College</th>
+                                            <th>Category</th>
+                                            <th>Image</th>
+                                            <th>Student Count</th>
+                                            <th>Total Amount</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for s in requests %}
+                                        <tr>
+                                            <td>{{ forloop.counter }}</td>
+                                            <td>{{ s.postid.collegeid.collegename }}</td>
+                                            <td>
+                                                {{ s.postid.categoryid.categoryname }}
+                                                {% if s.postid.categoryid.categoryid == 1 and s.postid.courseid %}
+                                                    - {{ s.postid.courseid.coursename }}
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <img src="{{ s.postid.photo.url }}" 
+                                                     style="width:150px; height:100px; object-fit:cover; border:1px solid #ddd; border-radius:4px;">
+                                            </td>
+                                            <td>{{ s.studentcount }}</td>
+                                            <td>₹{{ s.request_total }}</td>
+                                            <td>
+                                                {% if s.status == "accepted" %}
+                                                    <span class="text-dark fw-bold">Accepted : Processing..</span>
+                                                {% elif s.status == "Assigned" %}
+
+                                                    <a href="{% url 'payment' id=s.requestid %}" class="btn btn-success btn-sm">Assigned : Pay</a>
+                                                {% elif s.status == "requested" %}
+                                                    <span class="badge bg-warning text-dark">Requested</span>
+
+
+                                                {% elif s.status == "Paid" %}
+                                                <a href="{% url 'receipt' s.payment_id %}" class="btn btn-success btn-sm">Paid : View Receipt</a>
+                                               
+                                                </button>
+                                                
+
+
+                                                {% elif s.status == "view" %}
+                                                    <span class="badge bg-secondary">Viewed</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <p class="text-center text-danger fw-bold">No requests have been sent yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+  
+
+
+{% include "Sponsor/footer.html" %}
+
+
+
+<style>
+    /* Table Styling */
+    .table th, .table td {
+        padding: 12px;
+        text-align: center;
+        vertical-align: middle;
+    }
+
+    /* Black Text for "Accepted" */
+    .text-dark {
+        color: #000 !important;
+    }
+
+    /* Bold Text */
+    .fw-bold {
+        font-weight: bold;
+    }
+
+    /* Badge Styling */
+    .badge {
+        padding: 6px 12px;
+        font-size: 14px;
+        border-radius: 5px;
+    }
+
+    .bg-danger {
+        background-color: #dc3545;
+    }
+
+    .bg-secondary {
+        background-color: #6c757d;
+    }
+
+    /* Pay Button */
+    .btn-success {
+        background-color: #28a745;
+        border: none;
+        padding: 6px 12px;
+    }
+
+    .btn-success:hover {
+        background-color: #218838;
+    }
+</style>

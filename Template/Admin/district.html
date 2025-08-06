@@ -1,0 +1,52 @@
+{% load static %}
+{% include "Admin/header.html" %}
+
+<div class="content-wrapper">
+    <!-- District Registration Section with Heading and Form -->
+    <div class="row justify-content-center mb-4">
+        <div class="col-lg-8">
+            <!-- Unified Card for Form -->
+            <div class="card">
+                <div class="card-body">
+                    <!-- District Registration Heading Box -->
+                    <div class="heading-box bg-primary text-white text-center p-3 mb-4 rounded">
+                        <h3 class="page-heading mb-0">District Registration</h3>
+                    </div>
+
+                    <!-- District Registration Form -->
+                    <form action="{% url 'district_process' %}" method="post">
+                        {% csrf_token %}
+                        
+                        <!-- District Name Input -->
+                        <div class="form-group">
+                            <label for="districtName">District Name</label>
+                            <input type="text" name="districtname" class="form-control p-input" id="districtName" 
+                                   pattern="^[A-Z][a-z]*$" placeholder="District" required title="Must start with a capital letter followed by lowercase letters">
+                        </div>
+                        
+
+                        <!-- Form Buttons with Small Space -->
+                        <div class="form-group d-flex justify-content-start gap-2">
+                            <button type="submit" class="btn btn-primary">Submit</button>
+                            <button type="reset" class="btn btn-light">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% include "Admin/footer.html" %}
+
+<style>
+    /* Optional: Customizing button space with gap-2 */
+    .gap-2 {
+        gap: 8px; /* Small space between buttons */
+    }
+
+    .btn-primary, .btn-light {
+        padding: 0.6rem 1.2rem; /* Adjusted padding for better button size */
+    }
+</style>
+    

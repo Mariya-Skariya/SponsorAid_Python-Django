@@ -1,0 +1,321 @@
+{% load static %}
+{% include "Admin/header.html" %}
+<div class="content-wrapper">
+    <div class="row mb-2">
+        <div class="col-lg-12 mb-4">
+            <!-- Location View Box with Ash Background -->
+            <div class="location-view-box bg-ash p-4 rounded">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h5 class="card-title">College List</h5>
+                            <a href="{% url 'export_excel' %}?locationid=" id="export-btn" class="export-btn">Export to Excel</a>
+
+                        <script>
+                            $(document).ready(function () {
+                                $("#location").change(function () {
+                                    var locationId = $(this).val();
+                                    $("#export-btn").attr("href", "{% url 'export_excel' %}?locationid=" + locationId);
+                                });
+                            });
+                        </script>
+
+                        </div>
+                        
+
+                        <!-- District Dropdown -->
+                        <div class="form-group">
+                            <label for="districtid" class="form-label">Select District</label>
+                            <div class="custom-dropdown">
+                                <select name="districtid" id="districtid" class="form-control stylish-dropdown">
+                                    <option value="">Select District</option>
+                                    {% for d in districts %}
+                                    <option value="{{ d.districtid }}">{{ d.districtname }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Location Dropdown -->
+                        <div class="form-group mt-3">
+                            <label for="location" class="form-label">Select Location</label>
+                            <div class="custom-dropdown">
+                                <select name="location" id="location" class="form-control stylish-dropdown" required>
+                                    <option value="0">-- Select Location --</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <br><br>
+                        <!-- Location Table -->
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-striped">
+                                <thead class="bg-blue text-white">
+                                    <tr>
+                                        <th>Sl No</th>
+                                        <th>College Name</th>
+                                        <th>License No</th>
+                                        <th>Email</th>
+                                        <th>Student Count</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="college-list">
+                                    <tr>
+                                        <td colspan="5" class="text-center">Select a location to view colleges.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% include "Admin/footer.html" %}
+
+<!-- Font Awesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+<script src="{% static 'Admin/jquery-3.7.1.min.js' %}"></script>
+<script>
+    $(document).ready(function() {
+        $.ajaxSetup({
+            headers: { "X-CSRFToken": '{{ csrf_token }}' }
+        });
+
+        // Handle district selection change to load locations
+        $('#districtid').change(function () {
+            var districtid = $(this).val();
+
+            // Clear location dropdown and reset
+            $('#location').empty().append('<option value="0">--Select Location--</option>');
+            $('#college-list').empty(); // Clear colleges table when district changes
+
+            if (districtid) {
+                $.ajax({
+                    type: "POST",
+                    url: '{% url "filllocation" %}', // Ensure this URL is correct in urls.py
+                    data: { did: districtid },
+                    dataType: "json",
+                    success: function (data) {
+                        $.each(data, function (key, val) {
+                            $('#location').append("<option value='" + val.locationid + "'>" + val.locationname + "</option>");
+                        });
+                    }
+                });
+            }
+        });
+
+        // Handle location selection change to load colleges
+        $('#location').change(function () {
+            var locationid = $(this).val();
+
+            // Clear the table content
+            $('#college-list').empty();
+
+            if (locationid !== "0") {
+                $.ajax({
+                    type: "POST",
+                    url: '{% url "get_colleges_by_location" %}', // Ensure this URL is correct in urls.py
+                    data: { locationid: locationid },
+                    dataType: "json",
+                    success: function (data) {
+                        if (data.length > 0) {
+                            $.each(data, function (index, college) {
+                                $('#college-list').append(
+                                    `<tr>
+                                        <td>${index + 1}</td>
+                                        <td>${college.collegename}</td>
+                                        <td>${college.licenseno}</td>
+                                        <td>${college.email}</td>
+                                        <td>${college.student_count}</td>
+                                    </tr>`
+                                );
+                            });
+                        } else {
+                            $('#college-list').append('<tr><td colspan="5" class="text-center">No colleges found.</td></tr>');
+                        }
+                    }
+                });
+            }
+        });
+    });
+</script>
+
+<style>
+    /* Enhance Form Labels */
+    .form-label {
+        font-weight: 600;
+        color: #333;
+        font-size: 16px;
+        margin-bottom: 6px;
+        display: block;
+    }
+
+    .stylish-dropdown {
+    min-height: 45px; /* Adjust height */
+    white-space: normal; /* Allow wrapping */
+    text-overflow: clip; /* Prevent cutting text */
+    overflow: visible; /* Ensure text is fully shown */
+    padding: 12px; /* Increase padding */
+   
+    line-height: 1.5;
+    max-width: 100%; /* Prevent overflow */
+
+
+}
+
+    /* Hover & Focus Effect */
+    .stylish-dropdown:hover,
+    .stylish-dropdown:focus {
+        border-color: #0056b3;
+        box-shadow: 0 0 10px rgba(0, 123, 255, 0.3);
+        outline: none;
+    }
+
+    /* Ensure dropdown text is fully visible */
+    .stylish-dropdown option {
+    white-space: normal;
+    font-size: 16px;
+    padding: 10px;
+}
+
+
+    /* Custom Dropdown Wrapper */
+    .custom-dropdown {
+        position: relative;
+        display: flex;
+        align-items: center;
+        width: 100%;
+    }
+
+    /* Export button styling */
+.export-btn {
+    display: inline-block;
+    padding: 10px 20px;
+    background-color: #007bff;
+    color: white;
+    text-decoration: none;
+    border-radius: 5px;
+    font-weight: bold;
+    margin-bottom: 15px;
+    transition: 0.3s;
+}
+
+    /* Table Styling */
+    /* Enhanced Table Styling */
+.table-responsive {
+    overflow-x: auto;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #ffffff; /* White background */
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Table Header */
+.table thead {
+    background: linear-gradient(45deg, #007bff, #0056b3); /* Gradient Blue */
+    color: white;
+    font-weight: bold;
+    text-transform: uppercase;
+    font-size: 16px;
+    letter-spacing: 1px;
+    text-align: center;
+}
+
+.table thead th {
+    padding: 15px;
+    border-right: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.table thead th:last-child {
+    border-right: none;
+}
+
+/* Table Body */
+.table tbody {
+    font-size: 15px;
+    color: #333;
+    text-align: center;
+}
+
+.table tbody tr {
+    transition: 0.3s;
+}
+
+/* Alternate row background */
+.table-striped tbody tr:nth-of-type(odd) {
+    background-color: #f8f9fa;
+}
+
+/* Hover effect */
+.table tbody tr:hover {
+    background: rgba(0, 123, 255, 0.15);
+    transform: scale(1.01);
+    transition: all 0.2s ease-in-out;
+}
+
+/* Table Borders */
+.table-bordered th,
+.table-bordered td {
+    border: 1px solid #ddd;
+    padding: 14px;
+}
+
+/* Center-align text */
+.table td {
+    vertical-align: middle;
+}
+
+/* Custom Placeholder Row */
+.table tbody tr.no-data td {
+    color: #999;
+    font-style: italic;
+    font-size: 14px;
+    text-align: center;
+    padding: 15px;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .table thead {
+        font-size: 14px;
+    }
+    .table tbody {
+        font-size: 13px;
+    }
+}
+
+/* Apply font to district and location dropdown */
+#districtid, #location {
+    font-family: 'Poppins', sans-serif; /* Modern, clean font */
+    font-size: 16px;
+    font-weight: 500;
+    color: #333;
+}
+
+/* Ensure dropdown options have the same font */
+#districtid option, #location option {
+    font-family: 'Poppins', sans-serif;
+    font-size: 16px;
+    font-weight: 500;
+    color: #333;
+}
+
+/* Apply font style to dynamically loaded AJAX content */
+#college-list td {
+    font-family: 'Poppins', sans-serif;
+    font-size: 16px;
+    font-weight: 500;
+    color: #333;
+}
+
+</style>

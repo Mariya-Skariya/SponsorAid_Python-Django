@@ -1,0 +1,92 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>College Page</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    
+    <link href="https://fonts.googleapis.com/css?family=Poppins:200,300,400,500,600,700,800,900&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'Guest/css/open-iconic-bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'Guest/css/animate.css' %}">
+    <link rel="stylesheet" href="{% static 'Guest/css/owl.carousel.min.css' %}">
+    <link rel="stylesheet" href="{% static 'Guest/css/owl.theme.default.min.css' %}">
+    <link rel="stylesheet" href="{% static 'Guest/css/magnific-popup.css' %}">
+    <link rel="stylesheet" href="{% static 'Guest/css/aos.css' %}">
+    <link rel="stylesheet" href="{% static 'Guest/css/ionicons.min.css' %}">
+    <link rel="stylesheet" href="{% static 'Guest/css/flaticon.css' %}">
+    <link rel="stylesheet" href="{% static 'Guest/css/icomoon.css' %}">
+    <link rel="stylesheet" href="{% static 'Guest/css/style.css' %}">
+
+    <style>
+      #ftco-navbar {
+        width: 100%;
+        max-width: 100%;
+        padding: 20px 0;
+      }
+      .navbar-nav {
+        flex-grow: 1;
+        justify-content: space-between;
+      }
+      .nav-item {
+        margin: 0 15px;
+      }
+      .searchform {
+        width: 250px;
+      }
+      .bg-dark {
+        background-color: #343a40 !important;
+        width: 100%;
+      }
+      .navbar {
+        height: 80px;
+        line-height: 80px;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark ftco-navbar-light" id="ftco-navbar">
+      <div class="container-fluid d-flex align-items-center px-4">
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#ftco-nav" aria-controls="ftco-nav" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="oi oi-menu"></span> Menu
+        </button>
+        <div class="collapse navbar-collapse" id="ftco-nav">
+          <ul class="navbar-nav mr-auto">
+            <li class="nav-item active"><a href="{% url 'collegeindex' %}" class="nav-link pl-0">Home</a></li>
+            <li class="nav-item dropdown">
+              <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Registration</a>
+              <ul class="dropdown-menu">
+                <li><a href="{% url 'courses' %}" class="dropdown-item">Courses</a></li>
+                <li><a href="{% url 'categoryamount' %}" class="dropdown-item">Category Amount</a></li>
+                <li><a href="{% url 'studentreg' %}" class="dropdown-item">Student Registration</a></li>
+
+                <li><a href="{% url 'post' %}" class="dropdown-item">Post</a></li>
+              </ul>
+            </li>
+
+
+            <li class="nav-item dropdown">
+              <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Views</a>
+              <ul class="dropdown-menu">
+                <li><a href="{% url 'viewcourses' %}" class="dropdown-item"> View Courses</a></li>
+                <li><a href="{% url 'viewcategoryamount' %}" class="dropdown-item"> View Category Amount</a></li>
+                <li><a href="{% url 'viewstudent' %}" class="dropdown-item">Student list</a></li>
+                <li><a href="{% url 'viewposts' %}" class="dropdown-item">View posts</a></li>
+
+
+              </ul>
+            </li>
+
+
+            <li class="nav-item"><a href="{% url 'sponsor' %}" class="nav-link">Accept / Reject</a></li>
+            <li class="nav-item"><a href="{% url 'assign' %}" class="nav-link">Assign Student</a></li>
+            <li class="nav-item"><a href="{% url 'payment' %}" class="nav-link">Payment</a></li>
+            <li class="nav-item"><a href="{% url 'logout' %}" class="nav-link">Logout</a></li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+  </body>
+</html>

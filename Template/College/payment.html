@@ -1,0 +1,178 @@
+{% load static %}
+{% include "College/header.html" %}
+
+<div class="content-wrapper">
+    <div class="row mb-2">
+        <div class="col-lg-12 mb-4">
+            <div class="category-view-box bg-ash p-4 rounded">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="heading-box bg-ash text-dark text-center p-3 mb-4 rounded">
+                            <h5 class="card-title mb-0">Payment Details</h5>
+                        </div>
+
+                        <form class="mb-3 text-center">
+                            <label for="categorySelect" class="form-label">Select Category:</label>
+                            <select id="categorySelect" name="categoryid" class="form-select w-50 d-inline-block">
+                                <option value="">-- Select a Category --</option>
+                                {% for category in categories %}
+                                    <option value="{{ category.categoryid }}">{{ category.categoryname }}</option>
+                                {% endfor %}
+                            </select>
+
+                            <br><br>
+
+                            <div id="course-container" style="display: none;">
+                                <label for="course" class="form-label">Select Course:</label>
+                                <select id="course" name="courseid" class="form-select w-50 d-inline-block">
+                                    <option value="">-- Select a Course --</option>
+                                </select>
+                            </div>
+
+                            <br><br>
+
+                            <div class="table-responsive" id="category-amount-table" style="display: none;">
+                                <table class="table table-bordered table-striped">
+                                    <thead class="bg-blue text-white">
+                                        <tr>
+                                            <th>Sl No</th>
+                                            <th>Category Name</th>
+                                            <th>Student Name</th>
+                                            <th>Sponsor Name</th>
+                                            <th>Payment Date</th>
+                                            <th>Amount</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="category-amount-body"></tbody>
+                                </table>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="{% static 'Admin/jquery-3.7.1.min.js' %}"></script>
+<script>
+$(document).ready(function() {
+    $.ajaxSetup({
+        headers: { "X-CSRFToken": '{{ csrf_token }}' }
+    });
+
+    $('#categorySelect').change(function() {
+        var categoryid = $(this).val();
+        var courseContainer = $('#course-container');
+        var courseDropdown = $('#course');
+        var tableBody = $('#category-amount-body');
+
+        courseContainer.hide();
+        courseDropdown.empty();
+        $('#category-amount-table').hide();
+        tableBody.empty();
+
+        if (categoryid === "1") { 
+            $.ajax({
+                type: "POST",
+                url: '{% url "get_courses" %}',  
+                data: { "categoryid": categoryid },
+                dataType: "json",
+                success: function(response) {
+                    courseContainer.show();
+                    courseDropdown.append('<option value="">---Select Course---</option>');
+                    $.each(response.courses, function(i, course) {
+                        courseDropdown.append('<option value="' + course.courseid + '">' + course.coursename + '</option>');
+                    });
+                },
+                error: function(xhr, status, error) {
+                    console.error("AJAX Error:", error);
+                }
+            });
+        } else if (categoryid) { 
+            fetchCategoryPayments(categoryid, "");
+        }
+    });
+
+    $('#course').change(function() {
+        var courseid = $(this).val();
+        var categoryid = $('#categorySelect').val(); 
+
+        if (courseid) {
+            fetchCategoryPayments(categoryid, courseid);
+        } else {
+            $('#category-amount-table').hide();
+        }
+    });
+
+    function fetchCategoryPayments(categoryid, courseid) {
+    $.ajax({
+        type: "POST",
+        url: '{% url "get_payment" %}',
+        data: {
+            "categoryid": categoryid,
+            "courseid": courseid,
+            "csrfmiddlewaretoken": $('input[name="csrfmiddlewaretoken"]').val()
+        },
+        dataType: "json",
+        success: function(response) {
+            var tableBody = $('#category-amount-body');
+            tableBody.empty();
+
+            // Filter results to only include the selected category
+            var filteredPayments = response.payments.filter(payment => payment.categoryname === $('#categorySelect option:selected').text());
+
+            if (filteredPayments.length > 0) {
+                $.each(filteredPayments, function(i, item) {
+                    tableBody.append(`
+                        <tr>
+                            <td>${i + 1}</td>
+                            <td>${item.categoryname}</td>
+                            <td>${item.studentname}</td> 
+                            <td>${item.sponsorname}</td>
+                            <td>${item.paydate}</td> 
+                            <td>${item.payamount}</td>
+                            <td>${item.status}</td>
+                        </tr>
+                    `);
+                });
+                $('#category-amount-table').show();
+            } else {
+                tableBody.append('<tr><td colspan="7" class="text-center text-danger">No data available</td></tr>');
+                $('#category-amount-table').show();
+            }
+        },
+        error: function(xhr, status, error) {
+            console.error("AJAX Error:", error);
+        }
+    });
+}
+
+});
+</script>
+
+{% include "College/footer.html" %}
+
+<style>
+    .form-select {
+        padding: 8px;
+        border-radius: 6px;
+        border: 1px solid #52585f;
+    }
+
+    .category-view-box {
+        background-color: #d3d3d3;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .table th, .table td {
+        padding: 12px 15px;
+        text-align: center;
+    }
+
+    .bg-blue {
+        background-color: #2a2c2d !important;
+    }
+</style>

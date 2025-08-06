@@ -1,0 +1,307 @@
+{% load static %}
+{% include "College/header.html" %}
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+<style>
+  body, html {
+  font-family: 'Poppins', sans-serif;
+  background: url("{% static 'Guest/images/a.jpg' %}") no-repeat center center fixed;
+    background-size: cover;
+    z-index: -1;
+  color: #333;
+}
+
+/* Flip Animation */
+@keyframes flipIn {
+  0% {
+    transform: rotateY(90deg);
+    opacity: 0;
+  }
+  100% {
+    transform: rotateY(0);
+    opacity: 1;
+  }
+}
+
+.form-container {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 10px;
+  padding: 30px;
+  box-shadow: 0px 10px 20px rgba(0, 0, 0, 0.3);
+  max-width: 800px;
+  width: 100%;
+  animation: flipIn 1.5s ease-in-out; /* Apply flip animation */
+  transform-style: preserve-3d;
+}
+
+/* Enhance Buttons */
+.btn-warning {
+  background: linear-gradient(135deg, #fcba03, #fd7a00);
+  box-shadow: 0px 5px 15px rgba(253, 122, 0, 0.5);
+  transition: transform 0.3s ease, background-color 0.3s ease;
+}
+
+.btn-warning:hover {
+  transform: scale(1.1);
+  background-color: #fd8a00;
+}
+
+/* Modern Design Enhancements */
+.heading-box {
+  font-size: 32px;
+  font-weight: bold;
+  color: #ffffff;
+  text-transform: uppercase;
+  text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
+}
+
+.form-control {
+  border: 1px solid #dcdcdc;
+  border-radius: 8px;
+  padding: 12px;
+  transition: box-shadow 0.3s ease;
+}
+
+.form-control:focus {
+  box-shadow: 0 0 10px rgba(30, 144, 255, 0.5);
+}
+
+/* Online Glow Effect */
+.form-container:hover {
+  box-shadow: 0 0 20px rgba(75, 0, 130, 0.5);
+}
+
+  .bg-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+   
+  }
+
+  .container {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+
+  .form-container {
+  background: rgba(138, 135, 135, 0.75); /* Reduce opacity to 75% for transparency */
+  border-radius: 10px;
+  padding: 30px;
+  box-shadow: 0px 10px 20px rgba(0, 0, 0, 0.3);
+  max-width: 800px;
+  width: 100%;
+  animation: flipIn 1.5s ease-in-out; /* Apply flip animation */
+  transform-style: preserve-3d;
+}
+
+
+  .heading-box {
+    text-align: center;
+    font-size: 26px;
+    font-weight: bold;
+    margin-bottom: 20px;
+  }
+
+  .form-label {
+    font-weight: 600;
+  }
+
+  .form-control {
+    font-size: 16px;
+    padding: 12px;
+  }
+
+  .register-button-container {
+    text-align: center;
+    margin-top: 20px;
+  }
+
+  .btn-warning {
+    padding: 12px 25px;
+    font-size: 18px;
+    border-radius: 8px;
+    font-weight: bold;
+  }
+
+  .btn-purple {
+    background-color: #5e9dd8;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    font-size: 16px;
+    border-radius: 5px;
+    transition: background-color 0.3s ease;
+  }
+
+  .btn-purple:hover {
+    background-color: #1bb4bc;
+  }
+
+  @media (max-width: 900px) {
+    .form-container {
+      max-width: 95%;
+    }
+  }
+</style>
+
+<body>
+  <div class="bg-container"></div>
+
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const formContainer = document.querySelector('.form-container');
+    formContainer.style.animation = 'flipIn 1.5s ease-in-out';
+  });
+</script>
+ 
+
+
+  <div class="container">
+    <div class="form-container">
+      <section class="section-heading">
+        <h1 class="heading-box">Student Registration</h1>
+      </section>
+
+      <div class="contact-us-content">
+        <form action="{% url 'studentreg_process' %}" method="POST">
+          {% csrf_token %}
+          
+          
+
+
+         
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="studentname" class="form-label">Student Name</label>
+              <input type="text" name="studentname" id="studentname" class="form-control"
+                     pattern="^[A-Z][a-z]*( [A-Z][a-z]*)*$" required
+                     title="Please enter a name with the first letter capitalized. Example: John Doe"
+                     placeholder="Enter name">
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label for="email" class="form-label">Email</label>
+              <input type="email" name="email" id="email" class="form-control"
+                     pattern="[^ @]*@[^ @]*" placeholder="Enter Email..." required>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label for="contact" class="form-label">Contact</label>
+              <input type="tel" name="contact" id="contact" class="form-control"
+                     pattern="^\d{10}$" maxlength="10" required placeholder="Enter Contact...">
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Student Gender</label><br>
+              <input type="radio" name="gender" value="Male" style="width: 20px; height: 20px;" required> Male
+              <input type="radio" name="gender" value="Female" style="width: 20px; height: 20px;" required> Female
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label for="courseid" class="form-label">Course</label>
+              <select name="courseid" class="form-control" id="courseid" required>
+                <option value="">---Select Course---</option>
+                {% for cs in course %}
+                  <option value="{{ cs.courseid }}">{{ cs.coursename }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label for="categoryid" class="form-label">Category</label>
+              <select name="categoryid" class="form-control" id="categoryid" required>
+                <option value="">---Select Category---</option>
+                {% for c in category %}
+                  <option value="{{ c.categoryid }}">{{ c.categoryname }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label for="districtid" class="form-label">District</label>
+              <select name="districtid" class="form-control" id="districtid" required>
+                <option value="">---Select District---</option>
+                {% for d in district %}
+                  <option value="{{ d.districtid }}">{{ d.districtname }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label for="location" class="form-label">Location</label>
+              <select name="location" id="location" class="form-control" required>
+                <option value="0">---Select Location---</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="register-button-container">
+            <button type="submit" class="btn btn-warning" onclick="emailValidation()">Register</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="{% static 'Admin/jquery-3.7.1.min.js' %}"></script>
+  <script>
+    function emailValidation() {
+      var email = document.getElementById('email').value;
+      var emailPattern = /^[a-z0-9._%+-]+@gmail\.com$/;
+
+      if (!emailPattern.test(email)) {
+        alert('Please enter a valid Gmail address.');
+        event.preventDefault();
+      }
+    }
+  </script>
+
+
+
+
+  <script src="{% static 'Admin/jquery-3.7.1.min.js' %}"></script>
+  <script>
+    $(document).ready(function() {
+      // Set up CSRF token for AJAX requests
+      $.ajaxSetup({
+        headers: { "X-CSRFToken": '{{ csrf_token }}' }
+      });
+
+      // Handle district selection change
+      $('#districtid').change(function () {
+        var districtid = $(this).val();
+
+        // Clear location dropdown and reset to "Select Location"
+        $('#location').empty();
+        $('#location').append('<option value="0">--Select Location--</option>');
+
+        if (districtid) {
+          // Only make the AJAX request if a district is selected
+          $.ajax({
+            type: "POST",
+            url: '{% url "filllocation" %}',
+            data: { did: districtid },
+            dataType: "json",
+            success: function (data) {
+              $.each(data, function (key, val) {
+                var row = "<option value='" + val.locationid + "'>" + val.locationname + "</option>";
+                $('#location').append(row);
+              });
+            }
+          });
+        }
+      });
+    });
+  </script>
+</body>
+
+</html>
+
+{% include "College/footer.html" %}

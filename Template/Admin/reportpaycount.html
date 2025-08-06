@@ -1,0 +1,142 @@
+{% include 'Admin/header.html' %}
+{% load static %}
+
+<main class="content">
+    <div class="row">
+        <div class="col-lg-12 mx-auto">
+            <div class="card border-0 shadow-lg p-6">
+                <div class="card-body">
+                    <h5 class="card-title text-center chart-title">Student Payments</h5>
+                    <div style="width: 130%; height: 650px;">
+                        <canvas id="pie_chart1"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Chart.js and Plugin Integration -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script> 
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    var ctx = document.getElementById('pie_chart1').getContext('2d');
+
+    // Modern gradient-style colors
+    var colors = [
+        'rgba(41, 128, 185, 0.9)',  // Deep Blue
+        'rgba(39, 174, 96, 0.9)',   // Emerald Green
+        'rgba(211, 84, 0, 0.9)',    // Burnt Orange
+        'rgba(142, 68, 173, 0.9)',  // Amethyst
+        'rgba(243, 156, 18, 0.9)',  // Sunflower Yellow
+        'rgba(192, 57, 43, 0.9)'    // Pomegranate Red
+    ];
+
+    var borderColors = colors.map(color => color.replace('0.9', '1')); // Slightly darker borders
+
+    var total = {{ data|safe }}.reduce((acc, val) => acc + val, 0);
+
+    var categoryChart = new Chart(ctx, {
+        type: 'pie',
+        data: {
+            labels: {{ labels|safe }},
+            datasets: [{
+                data: {{ data|safe }},
+                backgroundColor: colors,
+                borderColor: borderColors,
+                borderWidth: 2,
+                hoverOffset: 12, // Pop-out effect on hover
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top',
+                    labels: {
+                        font: {
+                            size: 14
+                        },
+                        color: '#333'
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function (tooltipItem) {
+                            var value = tooltipItem.raw;
+                            return 'Student Count: ' + value;  // Show only student count
+                        }
+                    }
+                },
+                datalabels: {
+                    color: '#fff',
+                    font: {
+                        weight: 'bold',
+                        size: 14
+                    },
+                    formatter: function (value) {
+                        var percentage = ((value / total) * 100).toFixed(2) + '%';
+                        return percentage; // Show percentage inside the pie slices
+                    }
+                }
+            }
+        },
+        plugins: [ChartDataLabels] // Enables percentage display inside pie slices
+    });
+});
+
+
+</script>
+
+<style>.content {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    min-height: 100vh;
+    margin-left: 250px;
+    transition: all 0.3s ease;
+}
+
+.card {
+    z-index: 10;
+    position: relative;
+    width: 90%;
+    max-width: 800px;
+    margin: auto;
+    padding: 30px;
+    text-align: center;
+}
+
+
+@media (max-width: 992px) { 
+    .content {
+        margin-left: 0;
+    }
+}
+
+.card-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 600px;
+}
+
+.chart-title {
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 30px; /* Increased space between the title and chart */
+    color: #2c3e50; /* Professional dark blue-gray */
+}
+
+canvas {
+    display: block;
+    margin: 20px auto; /* Centers the pie chart */
+    max-width: 600px !important;
+    max-height: 600px !important;
+}
+
+</style>

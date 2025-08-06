@@ -1,0 +1,344 @@
+{% load static %}
+
+{% include "Admin/header.html" %}
+        <div class="content-wrapper">
+          <h3 class="page-heading mb-4">Dashboard</h3>
+          
+          <div class="row">
+            <div class="col-md-6 mb-4">
+              <div class="card">
+                <div class="card-body">
+               
+
+
+ 
+                    <h5 class="card-title text-center chart-title">Category-wise Student Count</h5>
+                    <div style="width: 100%; height: 600px;">
+                      <canvas id="studentPieChart"></canvas>  
+                    </div>
+
+
+<!-- Chart.js and Plugin Integration -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script> 
+<script>
+ document.addEventListener("DOMContentLoaded", function() {
+    var ctx = document.getElementById("studentPieChart").getContext("2d");
+
+    var studentLabels = {{ student_labels|safe }};
+    var studentData = {{ student_data|safe }};
+    var totalStudents = studentData.reduce((sum, value) => sum + value, 0); // Calculate total count
+
+    console.log("Student Labels:", studentLabels);  // Debugging
+    console.log("Student Data:", studentData);  // Debugging
+
+    if (studentLabels.length > 0 && studentData.length > 0) {
+        new Chart(ctx, {
+            type: "pie",
+            data: {
+                labels: studentLabels,
+                datasets: [{
+                    data: studentData,
+                    backgroundColor: [
+                        "#FF5733",  // Red-Orange
+                        "#36A2EB",  // Blue
+                        "#FFCE56",  // Yellow
+                        "#4BC0C0",  // Teal
+                        "#9966FF",  // Purple
+                        "#C70039",  // Dark Red
+                        "#28A745"   // Green
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    datalabels: {
+                        color: '#fff',
+                        font: {
+                            weight: 'bold',
+                            size: 14
+                        },
+                        formatter: (value, ctx) => {
+                            let percentage = ((value / totalStudents) * 100).toFixed(1) + "%";
+                            return percentage; // Show percentage
+                        }
+                    }
+                }
+            },
+            plugins: [ChartDataLabels]
+        });
+    } else {
+        console.error("No student data available for pie chart.");
+    }
+});
+</script>
+<style>
+.content {
+  margin-left: 250px;
+  transition: all 0.3s ease;
+}
+
+.card {
+  width: 100%; /* Make it take full width */
+  max-width: 900px; /* Adjust max width as needed */
+  height: 400px; /* Keep the height */
+  margin: auto; /* Center the card */
+  display: flex; /* Make it flexible */
+  flex-direction: column;
+}
+
+@media (max-width: 1200px) {
+  .card {
+      max-width: 750px; /* Slightly reduce width on medium screens */
+  }
+}
+
+@media (max-width: 992px) { 
+  .content {
+      margin-left: 0;
+  }
+  .card {
+      max-width: 90%; /* Make it take almost full width on smaller screens */
+  }
+}
+
+.card-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center; /* Center the content */
+  align-items: center;
+  padding: 15px;
+}
+
+.chart-title {
+  font-size: 24px;
+  font-weight: bold;
+  margin-bottom: 20px;
+  color: #2c3e50; /* Professional dark blue-gray */
+  text-align: center;
+}
+
+canvas {
+  max-width: 100% !important;
+  max-height: 250px !important; /* Reduce the height of the pie chart */
+}
+
+
+  </style>
+  
+
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6 mb-4">
+              <div class="card">
+                <div class="card-body">
+ 
+                    <h5 class="card-title text-center chart-title">Sponsor Payment</h5>
+                    <div style="width: 100%; height: 600px;">
+                      <canvas id="sponsorBar"></canvas>
+                    </div>
+
+
+<!-- Chart.js and Plugin Integration -->
+
+<script>
+  var ctx = document.getElementById("sponsorBar").getContext("2d");
+
+  var sponsorLabels = {{ sponsor_labels|safe }}; // Ensure separate variables
+  var sponsorData = {{ sponsor_data|safe }};
+  var totalSponsorPayment = sponsorData.reduce((sum, value) => sum + value, 0); // Calculate total payment
+
+  var sponsorChart = new Chart(ctx, {
+      type: 'bar', // Bar chart for payment is better
+      data: {
+          labels: sponsorLabels,
+          datasets: [{
+              label: "Total Payment (₹)",
+              data: sponsorData,
+              backgroundColor: [
+    "#2E86C1",  // Deep Blue
+    "#A569BD",  // Elegant Purple
+    "#F5B041",  // Warm Gold
+    "#58D68D",  // Soft Green
+    "#E74C3C",  // Refined Red
+    "#1ABC9C",  // Teal Green
+    "#34495E"   // Dark Slate
+]
+
+          }]
+      },
+      options: {
+          responsive: true,
+          plugins: {
+              datalabels: {
+                  color: '#fff',
+                  font: {
+                      weight: 'bold',
+                      size: 14
+                  },
+                  formatter: (value, ctx) => {
+                      let percentage = ((value / totalSponsorPayment) * 100).toFixed(1) + "%";
+                      return percentage; // Display percentage
+                  }
+              }
+          },
+          scales: {
+              y: {
+                  beginAtZero: true,
+                  title: {
+                      display: true,
+                      text: 'Total Payment (₹)'
+                  }
+              }
+          }
+      },
+      plugins: [ChartDataLabels]
+  });
+</script>
+</div>
+</div>
+</div>
+<div class="col-md-6 mb-4">
+  <div class="card">
+      <div class="card-body">
+          <h5 class="card-title text-center chart-title">Received College Payments</h5>
+          <div style="width: 100%; height: 400px;">
+              <canvas id="collegeBar"></canvas>
+          </div>
+   
+
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var ctx = document.getElementById("collegeBar").getContext("2d");
+
+  var collegeLabels = {{ college_labels|safe }}; 
+  var collegeData = {{ college_data|safe }};
+
+  var totalCollegePayment = collegeData.reduce((sum, value) => sum + value, 0); // Calculate total payment
+
+  var collegeChart = new Chart(ctx, {
+      type: 'bar',
+      data: {
+          labels: collegeLabels,
+          datasets: [{
+              label: "Total Amount Received (₹)",
+              data: collegeData,
+              backgroundColor: [
+    "#0A3D62",  // Dark Navy Blue
+    "#145A32",  // Dark Forest Green
+    "#7B241C",  // Dark Maroon
+    "#4A235A",  // Dark Purple
+    "#5D4037",  // Dark Brown
+    "#004445",  // Dark Teal
+    "#8B4000"   // Dark Orange
+],
+
+
+          }]
+      },
+      options: {
+          responsive: true,
+          plugins: {
+              datalabels: {
+                  color: '#fff',
+                  font: {
+                      weight: 'bold',
+                      size: 14
+                  },
+                  formatter: (value, ctx) => {
+                      let percentage = ((value / totalCollegePayment) * 100).toFixed(1) + "%";
+                      return percentage; // Display percentage
+                  }
+              }
+          },
+          scales: {
+              y: {
+                  beginAtZero: true,
+                  title: {
+                      display: true,
+                      text: 'Total Payment Received (₹)'
+                  }
+              }
+          }
+      },
+      plugins: [ChartDataLabels]
+  });
+});
+</script>
+</div>
+</div>
+</div>
+
+
+<div class="col-md-6 mb-4">
+  <div class="card">
+    <div class="card-body">
+      <h5 class="card-title text-center chart-title">Student Payment</h5>
+      <div style="width: 100%; height: 600px;">
+        <canvas id="paymentPieChart"></canvas>
+      </div>
+   
+
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    var ctx = document.getElementById("paymentPieChart").getContext("2d");
+
+    // Render the data passed from Django
+    var payLabels = {{ pay_labels|safe }};
+    var payData = {{ pay_data|safe }};
+    var totalStudents = payData.reduce((sum, value) => sum + value, 0); // Calculate total count
+
+    console.log("pay Labels:", payLabels);  // Debugging
+    console.log("pay Data:", payData);      // Debugging
+
+    if (payLabels.length > 0 && payData.length > 0) {
+        new Chart(ctx, {
+            type: "pie",
+            data: {
+                labels: payLabels,
+                datasets: [{
+                    data: payData,
+                    backgroundColor: [
+                      "#1ABC9C",  // Turquoise
+                      "#3498DB",  // Sky Blue
+                      "#9B59B6",  // Amethyst
+                      "#E67E22",  // Carrot
+                      "#E74C3C",  // Alizarin
+                      "#F1C40F",  // Sun Flower
+                      "#2ECC71"   // Emerald
+                  ]
+
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    datalabels: {
+                        color: '#fff',
+                        font: {
+                            weight: 'bold',
+                            size: 14
+                        },
+                        formatter: (value, ctx) => {
+                            let percentage = ((value / totalStudents) * 100).toFixed(1) + "%";
+                            return percentage;
+                        }
+                    }
+                }
+            },
+            plugins: [ChartDataLabels]
+        });
+    } else {
+        console.error("No student data available for pie chart.");
+    }
+});
+</script>
+</div>
+</div>
+</div>

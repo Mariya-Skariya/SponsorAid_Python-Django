@@ -1,0 +1,281 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <!-- Required meta tags -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title>Star Admin</title>
+  <link rel="stylesheet" href="{% static 'Admin/node_modules/font-awesome/css/font-awesome.min.css' %}" />
+  <link rel="stylesheet" href="{% static 'Admin/node_modules/perfect-scrollbar/dist/css/perfect-scrollbar.min.css' %}" />
+  <link rel="stylesheet" href="{% static 'Admin/node_modules/flag-icon-css/css/flag-icon.min.css' %}" />
+  <link rel="stylesheet" href="{% static 'Admin/css/style.css' %}" />
+  <link rel="shortcut icon" href="{% static 'Admin/images/favicon.png' %}" />
+</head>
+
+<body>
+  <div class=" container-scroller">
+  <!-- partial:partials/_navbar.html -->
+<!-- partial:partials/_navbar.html -->
+<nav class="navbar navbar-default col-lg-12 col-12 p-0 fixed-top d-flex flex-row">
+  <div class="navbar-menu-wrapper d-flex align-items-center">
+    <ul class="navbar-nav ml-lg-auto d-flex align-items-center flex-row">
+      <!-- Added a professional "ADMIN" label with an icon -->
+      <li class="nav-item">
+        <a class="nav-link" href="#">
+          <i class="fa fa-user" aria-hidden="true"></i>  <!-- Smaller person icon -->
+          <span class="admin-label">ADMIN</span>
+        </a>
+      </li>
+      
+      
+      <li class="nav-item">
+        <!-- <a class="nav-link profile-pic" href="#"><img class="rounded-circle" src="images/face.jpg" alt=""></a> -->
+      </li>
+    </ul>
+    <button class="navbar-toggler navbar-dark navbar-toggler-right d-lg-none align-self-center" type="button" data-toggle="offcanvas">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+  </div>
+</nav>
+
+
+
+    <!-- partial -->
+    <div class="container-fluid">
+      <div class="row row-offcanvas row-offcanvas-right">
+        <!-- partial:partials/_sidebar.html -->
+        <nav class="bg-white sidebar sidebar-offcanvas" id="sidebar">
+          <!-- <div class="user-info">
+            <img src="images/face.jpg" alt="">
+            <p class="name">Richard V.Welsh</p>
+            <p class="designation">Manager</p>
+            <span class="online"></span>
+          </div> -->
+          <ul class="nav">
+            <li class="nav-item active">
+              <a class="nav-link" href="{% url 'adminhome' %}">
+                <img src="{% static 'Admin/images/icons/1.png' %}" alt="">
+                <span class="menu-title">Dashboard</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'district' %}">
+                <!-- <img src="{% static 'Admin/images/icons/2.png' %}" alt=""> -->
+                <img src="{% static 'Admin/images/icons/005-forms.png' %}" alt="">
+                <span class="menu-title">District Registration</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'viewdistrict' %}">
+                <img src="{% static 'Admin/images/icons/2.png' %}" alt="">
+                <span class="menu-title">District View</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'location' %}">
+                <img src="{% static 'Admin/images/icons/005-forms.png' %}" alt="">
+                <!-- <img src="{% static 'Admin/images/icons/4.png' %}" alt=""> -->
+                <span class="menu-title">Location Registration</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'viewlocation' %}">
+                <img src="{% static 'Admin/images/icons/2.png' %}" alt="">
+                <!-- <img src="{% static 'Admin/images/icons/5.png' %}" alt=""> -->
+                <span class="menu-title">Location View</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'feecategory' %}">
+                <img src="{% static 'Admin/images/icons/005-forms.png' %}" alt="">
+                <!-- <img src="{% static 'Admin/images/icons/6.png' %}" alt=""> -->
+                <span class="menu-title">FeeCategory Registration</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'viewfeecategory' %}">
+                <img src="{% static 'Admin/images/icons/2.png' %}" alt="">
+                <!-- <img src="{% static 'Admin/images/icons/7.png' %}" alt=""> -->
+                <span class="menu-title">View FeeCategory</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link"  href="{% url 'loginrequest' %}">
+                <img src="{% static 'Admin/images/icons/7.png' %}" alt="">
+                <!-- <img src="{% static 'Admin/images/icons/8.png' %}" alt=""> -->
+                <span class="menu-title">College Acception</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link"  href="{% url 'loginsponsor' %}">
+                <img src="{% static 'Admin/images/icons/7.png' %}" alt="">
+                <!-- <img src="{% static 'Admin/images/icons/8.png' %}" alt=""> -->
+                <span class="menu-title">Sponsor Acception</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" data-bs-toggle="collapse" href="#reportDropdown" aria-expanded="false" aria-controls="reportDropdown">
+                <img src="{% static 'Admin/images/icons/005-forms.png' %}" alt="">
+                <span class="menu-title">Report <i class="fa fa-sort-down"></i></span>
+              </a>
+              <div class="collapse" id="reportDropdown">
+                <ul class="nav flex-column sub-menu">
+                  <li class="nav-item">
+                    <a class="nav-link" href="{% url 'reportcategory' %}">Category Wise Count</a>
+                  </li>
+                  <li class="nav-item">
+                    <a class="nav-link" href="{% url 'reportsponsor' %}">Sponsor Payment</a>
+                  </li>
+                  <li class="nav-item">
+                    <a class="nav-link" href="{% url 'reportcollege' %}">College Payment</a>
+                  </li>
+    
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'reportloccollege' %}">College Report</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="{% url 'reportpaycount' %}">Student Payment</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'payment_report' %}">Payment Excel report</a>
+            </li>
+              
+                </ul>
+              </div>
+            </li>
+            
+            <li class="nav-item">
+              <a class="nav-link"  href="{% url 'logout' %}">
+                <img src="{% static 'Admin/images/icons/7.png' %}" alt="">
+                <!-- <img src="{% static 'Admin/images/icons/8.png' %}" alt=""> -->
+                <span class="menu-title">Logout</span>
+              </a>
+            </li>
+            
+
+            <!-- <li class="nav-item">
+              <a class="nav-link" data-toggle="collapse" href="#sample-pages" aria-expanded="false" aria-controls="sample-pages">
+                <img src="{% static 'Admin/images/icons/9.png' %}" alt="">
+                <span class="menu-title">Sample Pages<i class="fa fa-sort-down"></i></span>
+              </a>
+              <div class="collapse" id="sample-pages">
+                <ul class="nav flex-column sub-menu">
+                  <li class="nav-item">
+                    <a class="nav-link" href="pages/samples/blank_page.html">
+                      Blank Page
+                    </a>
+                  </li>
+                  <li class="nav-item">
+                    <a class="nav-link" href="pages/samples/login.html">
+                      Login
+                    </a>
+                  </li>
+                  <li class="nav-item">
+                    <a class="nav-link" href="pages/samples/register.html">
+                      Register
+                    </a>
+                  </li>
+                  <li class="nav-item">
+                    <a class="nav-link" href="pages/samples/404.html">
+                      404
+                    </a>
+                  </li>
+                  <li class="nav-item">
+                    <a class="nav-link" href="pages/samples/500.html">
+                      500
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#">
+                <img src="{% static 'Admin/images/icons/10.png' %}" alt="">
+                <span class="menu-title">Settings</span>
+              </a>
+            </li> -->
+            
+          </ul>
+        </nav>
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<style>
+  
+
+/* Person icon next to "ADMIN" */
+.navbar-nav .nav-item .nav-link .fa-user {
+    margin-right: 8px;  /* Space between the icon and the text */
+    font-size: 14px;  /* Smaller size for the icon */
+}
+
+.nav-item .menu-title {
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+  .navbar .navbar-menu-wrapper {
+    transition: width .8s ease;
+    padding: 7px 15px;
+    width: calc(33% - 165px);
+}
+  /* Increase width of the blue line in the header */
+.navbar {
+    border-bottom: 4px solid #007bff; /* Adjust the color and thickness */
+}
+
+/* Style the "ADMIN" label and icon */
+.navbar-nav .nav-item .nav-link {
+    font-size: 16px;
+    font-weight: bold;
+    color: #ffffff;  /* White color for "ADMIN" */
+    font-family: 'Helvetica Neue', sans-serif;  /* Professional font */
+}
+
+/* Man icon next to "ADMIN" */
+.navbar-nav .nav-item .nav-link .fa-user-tie {
+    margin-right: 8px;  /* Space between the icon and the text */
+    font-size: 20px;  /* Slightly larger size for the icon */
+}
+
+
+.admin-label {
+    font-size: 18px;
+    font-weight: bold;
+    color: #ffffff;  /* White color for "ADMIN" */
+    letter-spacing: 1px;
+    font-family: 'Helvetica Neue', sans-serif;  /* Professional font */
+}
+
+
+.nav-item .menu-title {
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+#reportDropdown {
+    position: static;
+    width: auto;
+}
+
+.sub-menu {
+    background: #f8f9fa;
+    padding-left: 15px;
+}
+
+.sub-menu .nav-link {
+    font-size: 12px;
+    padding: 6px 12px;
+    color: #495057;
+}
+
+.sub-menu .nav-link:hover {
+    background: #e9ecef;
+    border-radius: 5px;
+}
+
+
+
+</style>

@@ -1,0 +1,125 @@
+{% load static %}
+{% include "Guest/header.html" %}
+
+<section class="ftco-section ftco-consult ftco-no-pt ftco-no-pb d-flex align-items-center" style="background-image: url({% static 'Guest/images/col.jpg' %}); height: 100vh; background-size: cover; background-position: center;" data-stellar-background-ratio="0.5">
+  <div class="overlay"></div>
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-10 col-lg-8">
+        <!-- Transparent Card -->
+        <div class="p-5 rounded text-white" style="background: transparent; box-shadow: 0 0 30px rgba(0, 0, 0, 0.4); backdrop-filter: blur(2px);">
+          <!-- Heading -->
+          <div class="heading-section text-center ftco-animate mb-4">
+            <h2 class="mb-3" style="color: aliceblue;">College Registration</h2>
+            <p>Empowering Institutions for a Brighter Future</p>
+          </div>
+
+          <!-- Registration Form -->
+          <form class="appointment-form ftco-animate" action="{% url 'collegereg_process' %}" method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <input type="text" name="collegename" class="form-control" pattern="^[A-Z][a-z]*( [A-Z][a-z]*)*$" required placeholder="College Name">
+              </div>
+              <div class="col-md-6 mb-3">
+                <input type="text" name="liscenseno" class="form-control" required placeholder="License Number">
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <input type="email" name="email" class="form-control" pattern="[^ @]*@[^ @]*" required placeholder="Email">
+              </div>
+              <div class="col-md-6 mb-3">
+                <input type="tel" name="contact" class="form-control" pattern="\d{10}" maxlength="10" required placeholder="Phone Number">
+
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <input type="text" name="address" class="form-control" required placeholder="Address">
+              </div>
+              <div class="col-md-6 mb-3">
+                <input type="file" name="photo" class="form-control" required>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <select name="districtid" id="districtid" class="form-control" required>
+                  <option value="">---Select District---</option>
+                  {% for d in district %}
+                    <option value="{{ d.districtid }}">{{ d.districtname }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-md-6 mb-3">
+                <select name="location" id="location" class="form-control" required>
+                  <option value="0">---Select Location---</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <input type="text" name="username" class="form-control" required placeholder="Username">
+              </div>
+              <div class="col-md-6 mb-3">
+                <input type="password" name="password" class="form-control" required placeholder="Password">
+              </div>
+            </div>
+
+            <div class="form-group text-center mt-4">
+              <input type="submit" value="Register" class="btn btn-primary py-3 px-5">
+            </div>
+          </form>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+
+<script src="{% static 'Admin/jquery-3.7.1.min.js' %}"></script>
+<script>
+  $(document).ready(function() {
+    // Set up CSRF token for AJAX requests
+    $.ajaxSetup({
+      headers: { "X-CSRFToken": '{{csrf_token}}' }
+    });
+
+    // Handle district selection change
+    $('#districtid').change(function () {
+      var districtid = $(this).val();
+
+      // Clear location dropdown and reset to "Select Location"
+      $('#location').empty();
+      $('#location').append('<option value="0">--Select Location--</option>');
+
+      if (districtid) {
+        // Only make the AJAX request if a district is selected
+        $.ajax({
+          type: "POST",
+          url: '{% url "filllocation" %}',
+          data: { did: districtid },
+          dataType: "json",
+          success: function (data) {
+            $.each(data, function (key, val) {
+              var row = "<option value='" + val.locationid + "'>" + val.locationname + "</option>";
+              $('#location').append(row);
+            });
+          }
+        });
+      }
+    });
+  });
+</script>
+
+
+
+{% include "Guest/footer.html" %}

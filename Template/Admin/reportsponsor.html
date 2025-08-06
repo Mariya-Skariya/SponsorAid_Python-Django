@@ -1,0 +1,140 @@
+{% include 'Admin/header.html' %}
+{% load static %}
+
+<main class="content">
+    <div class="row">
+        <div class="col-lg-12 mx-auto">
+            <div class="card border-0 shadow-lg p-5" style="width: 180%; max-width: 940px;"> <!-- Increased width -->
+                <div class="card-body">
+                    <h5 class="card-title text-center chart-title">Sponsor Payment</h5>
+                    <div style="width: 100%; height: 600px;">
+                        <canvas id="bar_chart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        var ctx = document.getElementById('bar_chart').getContext('2d');
+
+        var colors = [
+            'rgba(54, 162, 235, 0.7)',  // Blue
+            'rgba(75, 192, 192, 0.7)',  // Teal
+            'rgba(153, 102, 255, 0.7)', // Muted Purple
+            'rgba(255, 159, 64, 0.7)',  // Orange
+            'rgba(99, 99, 99, 0.7)',    // Dark Gray
+            'rgba(46, 204, 113, 0.7)'   // Green
+        ];
+
+        var borderColors = colors.map(color => color.replace('0.7', '1')); // Darker border for contrast
+
+        var labels = {{ labels|safe }}; // Sponsor names
+        var dataValues = {{ data|safe }}; // Payment amounts
+        var barColors = labels.map((_, index) => colors[index % colors.length]); // Assign different colors to each bar
+
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Total Payment (₹)',
+                    data: dataValues,
+                    backgroundColor: barColors,
+                    borderColor: borderColors,
+                    borderWidth: 2,
+                    barThickness: 60,
+                    maxBarThickness: 60,
+                    categoryPercentage: 0.5,
+                    barPercentage: 0.8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Total Amount Paid (₹)'
+                        },
+                        ticks: {
+                            font: {
+                                size: 14
+                            }
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Sponsors'
+                        },
+                        ticks: {
+                            font: {
+                                size: 14
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'top'
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function (tooltipItem) {
+                                return `₹ ${tooltipItem.raw.toLocaleString()}`; // Adds comma formatting
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    });
+</script>
+
+<style>
+.content {
+    margin-left: 250px;
+    transition: all 0.3s ease;
+}
+
+.card {
+    z-index: 10;
+    position: relative;
+    width: 180%;
+    max-width: 940px; /* Increased width */
+    margin: auto;
+    padding: 50px;
+}
+
+@media (max-width: 992px) { 
+    .content {
+        margin-left: 0;
+    }
+}
+
+.card-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 600px;
+}
+
+.chart-title {
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+canvas {
+    max-width: 1900px !important; /* Increased chart width */
+    max-height: 600px !important;
+}
+</style>

@@ -1,0 +1,38 @@
+{% load static %}
+{% include "College/header.html" %}
+
+<div class="team section" id="team">
+    <div class="container">
+      <div class="row">
+        
+        {% for p in post_list %}
+          <div class="col-lg-4 col-md-6">
+            <div class="team-member">
+              <div class="main-content" style="background-color: rgb(233, 191, 113);">
+                <img src="{{ p.photo.url }}" alt="No Image Available">
+                <h3 style="color: rgba(27, 40, 230, 0.956);">{{ p.collegename }}</h3>
+                <h4>{{ p.categoryname }}</h4>
+                
+               
+                {% if p.coursename %}
+                    <h4>Course: {{ p.coursename }}</h4>
+                {% endif %}
+
+                <p style="font-size: 19px; font-family: Abadi, sans-serif; font-weight: normal; color: #000000; margin: 10px 0;">
+                  {{ p.postdescription }}
+                </p>
+
+                <h4>Student Count: 
+                  <input type="text" value="{{ p.studentcount }}" readonly 
+                    style="border: 1px solid #ccc; padding: 5px; width: 60px; text-align: center; background-color: #f8f9fa;">
+                </h4>
+
+                <h4>Amount Per Head: {{ p.amount }}</h4>
+              </div>
+            </div>
+            <br><br><br><br><br><br>
+          </div>
+        {% endfor %}
+      </div> 
+    </div>
+</div>

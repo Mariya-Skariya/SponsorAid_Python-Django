@@ -1,0 +1,228 @@
+{% load static %}
+{% include "Guest/header.html" %}
+
+<section class="ftco-section ftco-consult ftco-no-pt ftco-no-pb" style="background-image: url({% static 'Guest/images/bg_5.jpg' %});" data-stellar-background-ratio="0.5">
+    <div class="overlay"></div>
+    <div class="container">
+        <div class="row justify-content-end">
+            <div class="py-md-5">
+                <div class="heading-section heading-section-white ftco-animate mb-5">
+                    <h2 class="mb-4">Search For Posts</h2>
+                    <p>Select your preferred location to explore sponsorship opportunities from colleges in that area. Click below to view detailed posts from the colleges available for sponsorship.</p>
+                </div>
+
+                <form action="" class="appointment-form ftco-animate">
+                    <div class="form-group">
+                        <!-- District Selection -->
+                        <div class="form-field select-container">
+                            <select name="districtid" class="form-control" id="districtid" required>
+                                <option value="">--Select District--</option>
+                                {% for d in district %}
+                                    <option value="{{ d.districtid }}">{{ d.districtname }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Location Selection -->
+                        <div class="form-field select-container mt-3">
+                            <select name="location" id="location" class="form-control" required>
+                                <option value="0">--Select Location--</option>
+                            </select>
+                        </div>
+                    </div>
+              
+                    
+                <!-- College Details Display -->
+                <div id="college-list" class="row mt-4">
+                    <!-- Dynamic Content Here -->
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+</section>
+
+<style>
+    /* Keep gradient for the template */
+    .overlay {
+        display: block;
+    }
+
+    /* Align college cards horizontally */
+    #college-list {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: 15px;
+    }
+
+    /* College Card Styling */
+    .college-card {
+        position: relative;
+        background: #fff !important;  /* Solid white background */
+        border-radius: 10px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        padding: 25px;
+        margin: 0;
+        width: 100%;
+        max-width: 350px;
+        min-height: 400px;
+        text-align: left;
+        transition: transform 0.3s ease-in-out;
+        display: flex;
+        flex-direction: column;
+        z-index: 2; /* Ensure it's above the gradient */
+    }
+
+    .college-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .college-photo {
+        width: 100%;
+        height: 250px;
+        object-fit: cover;
+        border-radius: 10px;
+    }
+
+    .college-details h4 {
+        margin-top: 15px;
+        color: #333;
+        font-weight: bold;
+        font-size: 22px;
+    }
+
+    .college-details p {
+        font-size: 16px;
+        color: #666;
+        margin: 8px 0;
+    }
+
+    .college-details p strong {
+        color: #333;
+    }
+
+    /* Dropdown Styling */
+    .select-container {
+        position: relative;
+        width: 100%;
+        margin-bottom: 15px;
+    }
+
+    .select-container select {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ccc;
+        background-color: white;
+        appearance: none;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        z-index: 1;
+    }
+
+    .select-container::after {
+        content: '\f107';
+        font-family: 'Ionicons';
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 18px;
+        color: #333;
+        pointer-events: none;
+    }
+
+    .select-container select:focus {
+        outline: none;
+        border-color: #007bff;
+    }
+
+    .select-container select option {
+        padding: 10px;
+        background-color: white;
+        color: black;
+    }
+    .view-more-btn {
+    display: inline-block;
+    background-color: #007bff; /* Change to your preferred color */
+    color: white !important;
+    padding: 10px 15px;
+    text-decoration: none;
+    font-weight: bold;
+    border-radius: 5px;
+    transition: background-color 0.3s ease-in-out;
+}
+
+.view-more-btn:hover {
+    background-color: #0056b3; /* Darker shade for hover effect */
+}
+
+</style>
+
+<script src="{% static 'Admin/jquery-3.7.1.min.js' %}"></script>
+<script>
+    $(document).ready(function () {
+        $.ajaxSetup({
+            headers: { "X-CSRFToken": '{{ csrf_token }}' }
+        });
+
+        $('#districtid').change(function () {
+            var districtid = $(this).val();
+            $('#location').empty().append('<option value="0">--Select Location--</option>');
+            $('#college-list').empty();
+
+            if (districtid) {
+                $.ajax({
+                    type: "POST",
+                    url: '{% url "filllocation" %}',
+                    data: { did: districtid },
+                    dataType: "json",
+                    success: function (data) {
+                        $.each(data, function (key, val) {
+                            $('#location').append("<option value='" + val.locationid + "'>" + val.locationname + "</option>");
+                        });
+                    }
+                });
+            }
+        });
+
+        $('#location').change(function () {
+            var locationid = $(this).val();
+            $('#college-list').empty();
+
+            if (locationid && locationid !== "0") {
+                $.ajax({
+                    type: "POST",
+                    url: '{% url "get_colleges1" %}',
+                    data: { locationid: locationid },
+                    dataType: "json",
+                    success: function (response) {
+                        if (response.colleges.length > 0) {
+                            $.each(response.colleges, function (index, college) {
+                                var requesturl = '{% url "viewmore" collegeid=0 %}'.replace('0', college.collegeid);
+                                var collegeCard = `
+                                    <div class="college-card">
+                                        <img src="/images/${college.photo}" alt="College Photo" class="college-photo">
+                                        <div class="college-details">
+                                            <h4>${college.collegename}</h4>
+                                            <p><strong>Address:</strong> ${college.address}</p>
+                                            <p><strong>Contact:</strong> ${college.contact}</p>
+                                            <p><strong>Email:</strong> <a href="mailto:${college.email}">${college.email}</a></p>
+                                            <center>
+                                            <a href="${requesturl}" class="view-more-btn">View More</a> 
+                                             </center>                               
+                                         </div>`;
+                                $('#college-list').append(collegeCard);
+                            });
+
+                        } else {
+                            $('#college-list').html("<p class='text-white'>No colleges found for the selected location.</p>");
+                        }
+                    }
+                });
+            }
+        });
+    });
+</script>
+
+{% include "Guest/footer.html" %}

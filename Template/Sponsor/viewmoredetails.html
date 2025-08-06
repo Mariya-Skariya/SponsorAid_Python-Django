@@ -1,0 +1,645 @@
+{% load static %}
+{% include "Sponsor/viewheader.html" %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+<div class="team section" id="team">
+  <div class="container">
+    <form action="{% url 'sponsorrequest' %}" method="POST" id="sponsor-form">
+      {% csrf_token %}
+      <!-- Global hidden field to store the post id -->
+       
+      <input type="hidden" name="postid" id="postid">
+      <br><br>
+      <h2 style="text-align: center; color: rgb(24, 23, 23);"><b>Posts</b></h2>
+
+      <br><br>
+
+      <div class="row g-4">
+        {% for p in post_list %}
+        <div class="col-lg-4 col-md-6 mb-4 d-flex justify-content-center">
+          <div class="card" style="border-radius: 8px; box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1); width: 400px; height: 590px; display: flex; flex-direction: column;">
+            <img src="{{ p.photo.url }}" class="card-img-top" alt="" style="height: 200px; object-fit: cover; border-top-left-radius: 8px; border-top-right-radius: 8px;">
+            <div class="card-body d-flex flex-column justify-content-between">
+              
+              <h4 class="card-title text-primary">{{ p.categoryid.categoryname }}</h4>
+              
+              <p class="card-text" style="font-size: 16px; font-family: Abadi, sans-serif; color: #000; margin-bottom: 10px;">
+                {{ p.postdescription }}
+              </p>
+
+              
+      
+              <div class="mb-2 d-flex align-items-center justify-content-between" style="gap: 10px;">
+                <h6 class="mb-0 text-nowrap">
+                    <span style="color: black; font-weight: bold;">Student Count:</span> 
+                    <span style="color: rgb(83, 77, 66); font-weight: bold;">{{ p.studentcount }}</span>
+                </h6>
+            </div>
+
+
+            
+              {% with amount=None %}
+                {% for ca in category_amounts %}
+                  {% if ca.categoryid == p.categoryid %}
+                    {% if p.courseid and ca.courseid == p.courseid or not p.courseid %}
+                      {% if not amount %}
+                        {% with amount=ca.amount %}
+                          
+
+                          <div class="mb-2 d-flex align-items-center justify-content-between" style="gap: 10px;">
+                            <h6 class="mb-0 text-nowrap">
+                                <span style="color: black; font-weight: bold;">Amount Per Head:</span> 
+                                <span style="color: rgb(83, 77, 66); font-weight: bold;">₹{{ amount }} /-</span>
+                            </h6>
+                        </div>
+
+
+
+
+                          <button type="button" class="btn btn-primary w-100 mt-auto"
+                            onclick="showPopup('{{ p.postid }}', '{{ amount }}', '{{ p.studentcount }}')">
+                            Request
+                          </button>
+                        {% endwith %}
+                      {% endif %}
+                    {% endif %}
+                  {% endif %}
+                {% endfor %}
+              {% endwith %}
+            </div>
+          </div>
+        </div>
+        {% empty %}
+          <p style="text-align: center; font-size: 18px; color: #d9534f;">No sponsorship posts available for this college.</p>
+        {% endfor %}
+      </div>
+      
+
+      
+      <!-- -------------------------------------------------------- -->
+      <button type="button" class="chatbot-btn btn btn-primary" onclick="toggleChat()">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg">
+            <path d="M20 2H4C2.89 2 2 2.89 2 4V18C2 19.11 2.89 20 4 20H18L22 24V4C22 2.89 21.11 2 20 2ZM20 18L18 16H4V4H20V18Z"/>
+        </svg>
+    </button>
+    <!-- --------------------------------------------------------------- -->
+
+
+      <!-- Popup Modal -->
+      <div id="popup-modal" style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); padding: 20px; width: 400px; background-color: #f9f9f9; box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.2); border-radius: 8px; z-index: 1000; border: 1px solid #ddd;">
+        <h3 style="margin-bottom: 16px; font-size: 20px; font-weight: 600; color: #333;">Enter Student Count</h3>
+        <label for="student-count" style="font-size: 16px; color: #555;">Student Count:</label>
+        <input type="number" name="student_count" id="student-count" style="width: 100%; padding: 10px; margin: 10px 0 20px; border: 1px solid #ccc; border-radius: 4px; font-size: 16px;" min="1" oninput="calculateTotal()">
+        <p style="font-size: 16px; color: #333;">Total Amount: <span id="total-amount" style="font-weight: 600;">₹0</span></p>
+        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+          <button type="button" onclick="submitRequest()" style="padding: 10px 16px; font-size: 16px; background-color: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; transition: background-color 0.2s ease;">OK</button>
+          <button type="button" onclick="closePopup()" style="padding: 10px 16px; font-size: 16px; background-color: #6c757d; color: white; border: none; border-radius: 5px; cursor: pointer; transition: background-color 0.2s ease;">Cancel</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  var currentPostId;
+  var amountPerHead;
+  var currentMaxCount; // Global variable to store allowed student count
+  
+  // Function to show the popup modal with post id, per-head amount, and allowed student count
+  function showPopup(postId, amount, maxCount) {
+      currentPostId = postId;
+      amountPerHead = parseFloat(amount);
+      currentMaxCount = parseInt(maxCount, 10); // Convert allowed count to an integer
+      
+      // Reset input and total amount display
+      document.getElementById("student-count").value = "";
+      document.getElementById("total-amount").textContent = "₹0";
+      
+      // Update hidden field with current post id
+      document.getElementById("postid").value = currentPostId;
+      
+      // Show the popup modal
+      document.getElementById("popup-modal").style.display = "block";
+  }
+  
+  // Function to calculate the total amount based on student count and per-head amount
+  function calculateTotal() {
+      const studentCount = document.getElementById("student-count").value;
+      const totalAmount = studentCount * amountPerHead;
+      document.getElementById("total-amount").textContent = "₹" + (isNaN(totalAmount) ? 0 : totalAmount);
+  }
+  
+  // Function to close the popup modal
+  function closePopup() {
+      document.getElementById("popup-modal").style.display = "none";
+  }
+  
+  // Function to validate the student count and submit the form
+  function submitRequest() {
+      const studentCount = parseInt(document.getElementById("student-count").value, 10);
+      
+      if (isNaN(studentCount) || studentCount < 1) {
+          alert("Please enter a valid student count.");
+          return;
+      }
+      
+      // Alert if entered student count exceeds allowed maximum
+      if (studentCount > currentMaxCount) {
+          alert("Not possible. You cannot enter more than " + currentMaxCount + " students.");
+          return;
+      }
+      
+      closePopup();
+      document.getElementById("sponsor-form").submit();
+  }
+</script>
+
+
+
+
+
+
+
+
+
+<!-- Chatbot Widget -->
+<div id="chatbot-container">
+  <div id="chatbox">
+    <div id="chatbox-header">
+      <div class="chatbot-avatar">
+        <img src="{% static 'Guest/images/chatbot.avif' %}" alt="Bot Avatar" />
+      </div>
+      <div class="header-info">
+        <div class="bot-name">ChatBot</div>
+        <div class="bot-status">Online</div>
+      </div>
+      <button id="close-chat" onclick="toggleChat()">✖</button>
+    </div>
+    
+    <div id="chat-messages">
+      <div class="message bot-message">
+        <div class="message-content">
+          <p>Hi there! How can I help you today?</p>
+        </div>
+        <div class="message-time"></div>
+      </div>
+    </div>
+    
+    <div id="typing-indicator" class="hidden">
+      <div class="typing-dot"></div>
+      <div class="typing-dot"></div>
+      <div class="typing-dot"></div>
+    </div>
+    
+    <div id="input-container">
+      <div class="input-wrapper">
+        <input type="text" id="user-input" placeholder="Type a message..." />
+        <div class="input-actions">
+          <button class="action-btn" title="Attach file">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>
+          </button>
+        </div>
+      </div>
+      <button id="send-btn" onclick="sendMessage()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Floating Button -->
+<button class="chatbot-btn" onclick="toggleChat()">
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+</button>
+
+<!-- Chatbot CSS -->
+<style>
+/* Base Styles */
+:root {
+  --primary-color: #4a6fff;
+  --light-primary: #eef2ff;
+  --text-color: #333;
+  --light-text: #888;
+  --border-color: #e0e0e0;
+  --message-bg: #f7f7f7;
+  --user-message-bg: #4a6fff;
+  --user-message-color: white;
+  --shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  --border-radius: 16px;
+  --message-radius: 18px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* Floating Button */
+.chatbot-btn {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  z-index: 1000;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--primary-color);
+  color: white;
+  border: none;
+  cursor: pointer;
+  transition: 0.3s ease;
+  box-shadow: var(--shadow);
+}
+
+.chatbot-btn:hover {
+  transform: scale(1.05);
+  background-color: #3a5de8;
+}
+
+/* Chatbot Container */
+#chatbot-container {
+  position: fixed;
+  bottom: 100px;
+  right: 30px;
+  width: 500px;
+  height: 600px;
+  background: white;
+  border-radius: var(--border-radius);
+  box-shadow: 0px 10px 30px rgba(0, 0, 0, 0.3); /* Enhanced shadow */
+  overflow: hidden;
+  display: none;
+  z-index: 1000;
+  transition: all 0.3s ease;
+}
+
+
+#chatbox {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* Header */
+#chatbox-header {
+  background: white;
+  border-bottom: 1px solid var(--border-color);
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+
+.chatbot-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  overflow: hidden;
+  margin-right: 12px;
+}
+
+.chatbot-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.header-info {
+  flex: 1;
+}
+
+.bot-name {
+  font-weight: 600;
+  color: var(--text-color);
+}
+
+.bot-status {
+  font-size: 12px;
+  color: #4CAF50;
+}
+
+#close-chat {
+  background: none;
+  border: none;
+  color: var(--light-text);
+  font-size: 18px;
+  cursor: pointer;
+  padding: 5px;
+}
+
+#close-chat:hover {
+  color: #ff4d4d;
+}
+
+/* Chat Messages */
+#chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+  background: white;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.message {
+  max-width: 80%;
+  display: flex;
+  flex-direction: column;
+  animation: fadeIn 0.3s ease;
+}
+
+.bot-message {
+  align-self: flex-start;
+}
+
+.user-message {
+  align-self: flex-end;
+}
+
+.message-content {
+  padding: 12px 16px;
+  border-radius: var(--message-radius);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+}
+
+.bot-message .message-content {
+  background: var(--message-bg);
+  border-bottom-left-radius: 4px;
+}
+
+.user-message .message-content {
+  background: var(--user-message-bg);
+  color: var(--user-message-color);
+  border-bottom-right-radius: 4px;
+}
+
+.message-content p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.message-time {
+  font-size: 11px;
+  color: var(--light-text);
+  margin-top: 4px;
+  align-self: flex-end;
+}
+
+.bot-message .message-time {
+  align-self: flex-start;
+}
+
+/* Typing Indicator */
+#typing-indicator {
+  display: flex;
+  padding: 15px;
+  align-items: center;
+  gap: 4px;
+}
+
+.typing-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--light-text);
+  border-radius: 50%;
+  animation: pulse 1.5s infinite;
+}
+
+.typing-dot:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.typing-dot:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+.hidden {
+  display: none;
+}
+
+/* Input Section */
+#input-container {
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: white;
+  border-top: 1px solid var(--border-color);
+}
+
+.input-wrapper {
+  flex: 1;
+  background: var(--message-bg);
+  border-radius: 24px;
+  padding: 0 15px;
+  display: flex;
+  align-items: center;
+}
+
+#user-input {
+  flex: 1;
+  padding: 12px 0;
+  border: none;
+  background: transparent;
+  outline: none;
+  font-size: 14px;
+}
+
+.input-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.action-btn {
+  background: none;
+  border: none;
+  color: var(--light-text);
+  cursor: pointer;
+  padding: 6px;
+}
+
+.action-btn:hover {
+  color: var(--primary-color);
+}
+
+#send-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--primary-color);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+#send-btn:hover {
+  background: #3a5de8;
+  transform: scale(1.05);
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse {
+  0% { opacity: 0.4; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.2); }
+  100% { opacity: 0.4; transform: scale(1); }
+}
+
+/* Scrollbar */
+#chat-messages::-webkit-scrollbar {
+  width: 6px;
+}
+
+#chat-messages::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+#chat-messages::-webkit-scrollbar-thumb {
+  background-color: #ddd;
+  border-radius: 20px;
+}
+
+/* Responsive styles */
+@media (max-width: 500px) {
+  #chatbot-container {
+    right: 10px;
+    bottom: 80px;
+    width: calc(100% - 20px);
+    max-width: none;
+    height: calc(100% - 100px);
+  }
+  
+  .chatbot-btn {
+    right: 10px;
+    bottom: 10px;
+  }
+}
+</style>
+
+<script>
+// Toggle chat visibility
+function toggleChat() {
+  const chatbox = document.getElementById("chatbot-container");
+  if (chatbox.style.display === "none" || chatbox.style.display === "") {
+    chatbox.style.display = "block";
+    // Focus the input when chat is opened
+    setTimeout(() => document.getElementById("user-input").focus(), 100);
+  } else {
+    chatbox.style.display = "none";
+  }
+}
+
+// Send message when pressing Enter
+document.getElementById("user-input").addEventListener("keypress", function(event) {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    sendMessage();
+  }
+});
+
+// Current time formatter
+function getCurrentTime() {
+  const now = new Date();
+  return now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+// Show typing indicator
+function showTypingIndicator() {
+  const indicator = document.getElementById("typing-indicator");
+  indicator.classList.remove("hidden");
+}
+
+// Hide typing indicator
+function hideTypingIndicator() {
+  const indicator = document.getElementById("typing-indicator");
+  indicator.classList.add("hidden");
+}
+
+// Send message function
+function sendMessage() {
+  const userInput = document.getElementById("user-input");
+  const message = userInput.value.trim();
+  if (!message) return;
+  
+  const chatMessages = document.getElementById("chat-messages");
+  const currentTime = getCurrentTime();
+  
+  // Add user message
+  chatMessages.innerHTML += `
+    <div class="message user-message">
+      <div class="message-content">
+        <p>${message}</p>
+      </div>
+      <div class="message-time">${currentTime}</div>
+    </div>
+  `;
+  
+  // Clear input
+  userInput.value = "";
+  
+  // Scroll to bottom
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+  
+  // Show typing indicator
+  showTypingIndicator();
+  
+  // Simulate network request
+  setTimeout(() => {
+    // Replace with your actual API call
+    fetch("{% url 'chatbot_api' %}", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRFToken": "{{ csrf_token }}"
+      },
+      body: JSON.stringify({"message": message})
+    })
+    .then(response => response.json())
+    .then(data => {
+      // Hide typing indicator
+      hideTypingIndicator();
+      
+      // Add bot response
+      chatMessages.innerHTML += `
+        <div class="message bot-message">
+          <div class="message-content">
+            <p>${data.response || "I'm sorry, I couldn't process that request."}</p>
+          </div>
+          <div class="message-time">${getCurrentTime()}</div>
+        </div>
+      `;
+      
+      // Scroll to bottom
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    })
+    .catch(error => {
+      console.error("Error:", error);
+      hideTypingIndicator();
+      
+      // Add error message
+      chatMessages.innerHTML += `
+        <div class="message bot-message">
+          <div class="message-content">
+            <p>Sorry, there was an error processing your request.</p>
+          </div>
+          <div class="message-time">${getCurrentTime()}</div>
+        </div>
+      `;
+      
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    });
+  }, 1000); // Simulate typing delay
+}
+</script>

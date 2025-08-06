@@ -1,0 +1,170 @@
+{% load static %}
+{% include "College/header.html" %}
+
+<style>
+  body, html {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  .bg-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: url("{% static 'Guest/images/a.jpg' %}") no-repeat center center fixed;
+    background-size: cover;
+    z-index: -1;
+  }
+
+  .container {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+
+  .form-container {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 10px;
+    padding: 30px;
+    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+    max-width: 800px;
+    width: 100%;
+  }
+
+  .heading-box {
+    text-align: center;
+    font-size: 26px;
+    font-weight: bold;
+    margin-bottom: 20px;
+  }
+
+  .form-label {
+    font-weight: 600;
+  }
+
+  .form-control {
+    font-size: 16px;
+    padding: 12px;
+  }
+
+  .register-button-container {
+    text-align: center;
+    margin-top: 20px;
+  }
+
+  .btn-warning {
+    padding: 12px 25px;
+    font-size: 18px;
+    border-radius: 8px;
+    font-weight: bold;
+  }
+
+  .btn-purple {
+    background-color: #5e9dd8;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    font-size: 16px;
+    border-radius: 5px;
+    transition: background-color 0.3s ease;
+  }
+
+  .btn-purple:hover {
+    background-color: #1bb4bc;
+  }
+
+  @media (max-width: 900px) {
+    .form-container {
+      max-width: 95%;
+    }
+  }
+</style>
+
+<body>
+  <div class="bg-container"></div>
+
+  <div class="container">
+    <div class="form-container">
+      <section class="section-heading">
+        <h1 class="heading-box">Category Amount</h1>
+      </section>
+
+      <div class="contact-us-content">
+        <form action="{% url 'categoryamount_process' %}" method="POST">
+          {% csrf_token %}
+          <div class="register-button-container">
+            <a href="{% url 'viewcategoryamount' %}" class="btn btn-purple">View CategoryAmount</a>
+          </div>
+
+          <div class="mb-3">
+            <label for="categoryid" class="form-label">Choose Category</label>
+            <select name="categoryid" class="form-control" id="category" required>
+              <option value="">---Select category---</option>
+              {% for fc in category %}
+                <option value="{{ fc.categoryid }}">{{ fc.categoryname }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="mb-3" id="course-container" style="display: none;">
+            <label for="course" class="form-label">Choose Course</label>
+            <select name="courseid" class="form-control" id="course">
+              <option value="">---Select Course---</option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label for="amount" class="form-label">Amount</label>
+            <input type="number" name="amount" id="amount" class="form-control" placeholder="Enter amount" required>
+          </div>
+
+          <div class="register-button-container">
+            <button type="submit" class="btn btn-warning">Submit</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="{% static 'Admin/jquery-3.7.1.min.js' %}"></script>
+  <script>
+    $(document).ready(function() {
+      $.ajaxSetup({ headers: { "X-CSRFToken": '{{ csrf_token }}' } });
+
+      $('#category').change(function() {
+        var categoryid = $(this).val();
+        if (categoryid == 1) {
+          $.ajax({
+            type: "POST",
+            url: '{% url "get_courses" %}',
+            data: {},
+            dataType: "json",
+            success: function(response) {
+              var courseDropdown = $('#course');
+              var courseContainer = $('#course-container');
+              courseDropdown.empty();
+              courseContainer.show();
+              courseDropdown.append('<option value="">---Select Course---</option>');
+              $.each(response.courses, function(i, course) {
+                courseDropdown.append('<option value="' + course.courseid + '">' + course.coursename + '</option>');
+              });
+            },
+            error: function(xhr, status, error) {
+              console.log("AJAX Error: " + status + ": " + error);
+            }
+          });
+        } else {
+          $('#course-container').hide();
+          $('#course').empty();
+        }
+      });
+    });
+  </script>
+</body>
+
+{% include "College/footer.html" %}

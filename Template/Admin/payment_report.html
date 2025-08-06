@@ -1,0 +1,111 @@
+{% include 'Admin/header.html' %}
+{% load static %}
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Report</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f8f9fa;
+        }
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+        }
+        h2 {
+            text-align: center;
+            color: #333;
+        }
+        label {
+            font-weight: bold;
+        }
+        input, button {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        table {
+            width: 100%;
+            margin-top: 20px;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 10px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+        th {
+            background-color: #007bff;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Payment Report</h2>
+    <form method="post">
+        {% csrf_token %}
+        <label for="fromDate">From Date:</label>
+        <input type="date" id="fromDate" name="fromDate" required value="{{ from_date }}">
+
+        <label for="toDate">To Date:</label>
+        <input type="date" id="toDate" name="toDate" required value="{{ to_date }}">
+
+        <button type="submit">View Report</button>
+        <button type="submit" name="export_excel">Export to Excel</button>
+    </form>
+
+    {% if report_data %}
+    <h3>Report from {{ from_date }} to {{ to_date }}</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Request ID</th>
+                <th>Sponsor Name</th>
+                <th>Post Name</th>
+                <th>Total Amount</th>
+                <th>Payment Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for payment in report_data %}
+            <tr>
+                <td>{{ payment.requestid }}</td>
+                <td>{{ payment.requestid__sponsorid__sponsorname }}</td>
+                <td>{{ payment.requestid__postid__categoryid__categoryname }}</td>
+                <td>₹{{ payment.payamount }}</td>
+                <td>{{ payment.paydate }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+</div>
+
+</body>
+</html>
+
+</div>
+</div></div>
+
+
+{% include 'Admin/footer.html' %}

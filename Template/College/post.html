@@ -1,0 +1,218 @@
+{% load static %}
+{% include "College/header.html" %}
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+<style>
+  body, html {
+    font-family: 'Poppins', sans-serif;
+    background: url("{% static 'Guest/images/a.jpg' %}") no-repeat center center fixed;
+    background-size: cover;
+    color: #333;
+  }
+/* Flip Animation */
+@keyframes flipIn {
+  0% {
+    transform: rotateY(90deg);
+    opacity: 0;
+  }
+  100% {
+    transform: rotateY(0);
+    opacity: 1;
+  }
+}
+
+.form-container {
+  background: rgba(122, 118, 118, 0.50); /* Reduced opacity to 85% */
+  border-radius: 10px;
+  padding: 30px;
+  box-shadow: 0px 10px 20px rgba(0, 0, 0, 0.3);
+  max-width: 800px;
+  width: 100%;
+  animation: flipIn 1.5s ease-in-out; /* Apply flip animation */
+  transform-style: preserve-3d;
+}
+
+  .btn-warning {
+    background: linear-gradient(135deg, #fcba03, #fd7a00);
+    box-shadow: 0px 5px 15px rgba(253, 122, 0, 0.5);
+    transition: transform 0.3s ease, background-color 0.3s ease;
+  }
+
+  .btn-warning:hover { transform: scale(1.1); background-color: #fd8a00; }
+  .heading-box { font-size: 32px; font-weight: bold; color: #ffffff; text-transform: uppercase; text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2); }
+  .form-control { border: 1px solid #dcdcdc; border-radius: 8px; padding: 12px; transition: box-shadow 0.3s ease; }
+  .form-control:focus { box-shadow: 0 0 10px rgba(30, 144, 255, 0.5); }
+  .form-container:hover { box-shadow: 0 0 20px rgba(75, 0, 130, 0.5); }
+  .form-label { font-weight: 600;color: #ffffff; }
+  .container { min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; }
+
+  @media (max-width: 900px) { .form-container { max-width: 95%; } }
+</style>
+
+<body>
+  <div class="container">
+    <div class="form-container">
+      <section class="section-heading">
+        <h1 class="heading-box">Post Management</h1>
+      </section>
+
+      <div class="contact-us-content">
+        <form action="{% url 'post_process' %}" method="POST" enctype="multipart/form-data">
+          {% csrf_token %}
+          
+          <div class="d-flex justify-content-end mb-3">
+            <a href="{% url 'viewposts' %}" class="btn btn-purple">View Posts</a>
+          </div>
+
+          <div class="mb-3">
+            <label for="categoryid"  class="form-label">Choose Category</label>
+            <select name="categoryid" class="form-control" id="categoryid">
+              <option value="">---Select Category---</option>
+              {% for fc in category %}
+                <option value="{{ fc.categoryid }}">{{ fc.categoryname }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="mb-3" id="course-container" style="display: none;">
+            <label for="courseid" class="form-label">Choose Course</label>
+            <select name="courseid" class="form-control" id="courseid">
+              <option value="">---Select Course---</option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label for="studentcount" class="form-label">Student Count</label>
+            <input type="number" name="studentcount" id="studentcount" class="form-control" readonly>
+          </div>
+
+          <div class="mb-3">
+            <label for="description" class="form-label">Description</label>
+            <textarea name="description" id="description" class="form-control" rows="5" required></textarea>
+          </div>
+
+          <div class="mb-3">
+            <label for="image" class="form-label">Select Image</label>
+            <input type="file" name="image" id="imageUpload" class="form-control">
+          </div>
+
+          <div class="mb-3">
+            <label for="preview" class="form-label">Image Preview</label>
+            <img id="imagePreview" style="display:none; width: 100px; height: 100px; border: 1px solid #ccc; object-fit: cover; border-radius: 5px;" />
+          </div>
+
+          <div class="register-button-container text-center">
+            <button type="submit" id="form-submit" class="btn btn-warning">Submit</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById("imageUpload").addEventListener("change", function(event) {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          document.getElementById("imagePreview").src = e.target.result;
+          document.getElementById("imagePreview").style.display = "block";
+        }
+        reader.readAsDataURL(file);
+      }
+    });
+  </script>
+</body>
+
+
+<script src="{% static 'Admin/jquery-3.7.1.min.js' %}"></script>
+<script>
+$(document).ready(function () {
+    $.ajaxSetup({
+        headers: { "X-CSRFToken": '{{csrf_token}}' }
+    });
+
+    $('#categoryid').change(function () {
+        var categoryid = $(this).val();
+        
+        $('#studentcount').val(''); // Clear student count initially
+        $('#description').val('');
+        $('#img').hide();
+        $('#photo').hide();
+        $('#course-container').hide();
+        $('#courseid').empty().append('<option value="">---Select Course---</option>');
+
+        if (categoryid) {
+            $.ajax({
+                type: "POST",
+                url: '{% url "getstudentcount" %}',
+                data: { did: categoryid },
+                dataType: "json",
+                success: function (data) {
+                    if (categoryid != "1") { // If not Exam Fee, display directly
+                        $('#description').val(data.description);
+                        if (data.photo) {
+                            $('#preview').text('Image Preview');
+                            $('#imagePreview').attr('src', data.image_url).show();
+                            $('#photo').val(data.photo);
+                            $('#img').show();
+                        } else {
+                            $('#img').hide();
+                        }
+                        $('#studentcount').val(data.studentcount);
+                    } else {
+                        $('#course-container').show();
+                        $.each(data.courses, function (index, course) {
+                            $('#courseid').append('<option value="' + course.courseid + '">' + course.coursename + '</option>');
+                        });
+                    }
+                }
+            });
+        }
+    });
+
+    $('#courseid').change(function () {
+        var courseid = $(this).val();
+        var categoryid = $('#categoryid').val();
+
+        $('#description').val('');
+        $('#img').hide();
+        $('#photo').hide();
+
+        if (courseid) {
+            $.ajax({
+                type: "POST",
+                url: '{% url "get_course_studentcount" %}',
+                data: { courseid: courseid, categoryid: categoryid },
+                dataType: "json",
+                success: function (data) {
+                    $('#studentcount').val(data.studentcount);
+                    
+                    if (data.description) {
+                        $('#description').val(data.description);
+                    }
+
+                    if (data.photo) {
+                        $('#preview').text('Image Preview');
+                        $('#imagePreview').attr('src', data.image_url).show();
+                        $('#photo').val(data.photo);
+                        $('#img').show();
+                    } else {
+                        $('#img').hide();
+                    }
+                }
+            });
+        } else {
+            $('#studentcount').val('');
+        }
+    });
+});
+
+
+</script>
+
+
+{% include "College/footer.html" %}
+

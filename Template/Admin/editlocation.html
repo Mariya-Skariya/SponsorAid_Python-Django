@@ -1,0 +1,67 @@
+{% load static %}
+{% include "Admin/header.html" %}
+
+<div class="content-wrapper">
+    <!-- Fee Category Registration Section with Heading and Form -->
+    <div class="row justify-content-center mb-4">
+        <div class="col-lg-8">
+            <!-- Unified Card for Heading and Form -->
+            <div class="card">
+                <div class="card-body">
+                    <!-- Fee Category Registration Heading Box -->
+                    <div class="heading-box bg-primary text-white text-center p-3 mb-4 rounded">
+                        <h3 class="page-heading mb-0">edit Location</h3>
+                    </div>
+
+                    <!-- Fee Category Registration Form -->
+                    <form action="{% url 'editlocation' l.locationid %}" method="post">
+                        {% csrf_token %}
+                    
+                        <div class="form-group">
+                            <label for="location">Location Name</label>
+                            <input type="text" name="locationname" class="form-control p-input" id="locationname" value="{{ l.locationname }}">
+                        </div>
+                    
+                        <div class="form-group d-flex justify-content-start">
+                            <button type="submit" class="btn btn-primary mr-2">Update</button>
+                            <button type="reset" class="btn btn-light">Cancel</button>
+                        </div>
+                    </form>
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% include "Admin/footer.html" %}
+
+<style>
+    .form-select, .form-control {
+        width: 100%;  /* Make both input and select fields the same width */
+        border-radius: 8px;  /* Rounded corners */
+        border: 1px solid #ccc; /* Soft border */
+        padding: 0.5rem; /* Padding for better click area */
+    }
+
+    .form-select:focus, .form-control:focus {
+        border-color: #007bff; /* Blue border on focus */
+        box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25); /* Add shadow on focus */
+    }
+
+    /* Optional: Adjust the heading box color to match your design */
+    .heading-box {
+        background-color: #007bff; /* Primary color for the heading box */
+    }
+
+    /* Optional: Adjust button styles for a more modern look */
+    .btn-primary, .btn-light {
+        border-radius: 5px;
+        padding: 0.6rem 1.5rem; /* Larger padding for buttons */
+    }
+
+    /* Margin right for Submit button to bring buttons closer */
+    .mr-2 {
+        margin-right: 0.5rem; /* Small space between the buttons */
+    }
+</style>

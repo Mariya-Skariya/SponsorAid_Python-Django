@@ -1,0 +1,102 @@
+{% load static %}
+{% include "Admin/header.html" %}
+
+<div class="content-wrapper">
+    <!-- Location Registration Section with Heading and Form -->
+    <div class="row justify-content-center mb-4">
+        <div class="col-lg-8">
+            <!-- Unified Card for Heading and Form -->
+            <div class="card">
+                <div class="card-body">
+                    <!-- Location Registration Heading Box -->
+                    <div class="heading-box bg-primary text-white text-center p-3 mb-4 rounded">
+                        <h3 class="page-heading mb-0">Location Registration</h3>
+                    </div>
+
+                    <!-- Location Registration Form -->
+                    <form action="{% url 'location_process' %}" method="post">
+                        {% csrf_token %}
+                        
+                        <!-- District Dropdown -->
+                        <div class="form-group">
+                            <label for="districtId">District Name</label>
+                            <select name="districtid" class="form-select p-input" id="districtId" required>
+                                <option value="">Select District</option>
+                                {% for d in districts %}
+                                    <option value="{{ d.districtid }}">{{ d.districtname }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+
+                        <!-- Location Name Input -->
+                        <div class="form-group">
+                            <label for="locationName">Location Name</label>
+                            <input type="text" name="locationname" class="form-control p-input" id="locationName" pattern="^[A-Z][a-z]*$" placeholder="Location" required title="Must start with a capital letter followed by lowercase letters">
+                        </div>
+
+                        <!-- Form Buttons -->
+                        <div class="form-group d-flex justify-content-start">
+                            <button type="submit" class="btn btn-primary mr-2">Submit</button>
+                            <button type="reset" class="btn btn-light">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% include "Admin/footer.html" %}
+
+<style>
+    /* Styling for form fields */
+    .form-select, .form-control {
+        width: 100%;  /* Make both input and select fields the same width */
+        border-radius: 8px;  /* Rounded corners */
+        border: 1px solid #ccc; /* Soft border */
+        padding: 0.5rem; /* Padding for better click area */
+    }
+
+    .form-select:focus, .form-control:focus {
+        border-color: #007bff; /* Blue border on focus */
+        box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25); /* Add shadow on focus */
+    }
+
+    /* Styling for buttons */
+    .btn {
+        width: auto;  /* Set width to auto for buttons */
+        border-radius: 8px;  /* Rounded corners */
+        padding: 0.6rem 1.2rem; /* Padding for better button size */
+        font-size: 1rem;  /* Set font size for uniformity */
+    }
+
+    .btn:focus {
+        box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25); /* Shadow on focus */
+    }
+
+    .btn-primary {
+        background-color: #007bff; /* Blue background */
+        border-color: #007bff; /* Blue border */
+    }
+
+    .btn-primary:hover {
+        background-color: #0056b3; /* Darker blue on hover */
+        border-color: #0056b3; /* Darker border on hover */
+    }
+
+    .btn-light {
+        background-color: #f8f9fa; /* Light background */
+        border-color: #ccc; /* Light border */
+    }
+
+    .btn-light:hover {
+        background-color: #e2e6ea; /* Light hover background */
+        border-color: #dae0e5; /* Light hover border */
+    }
+
+    /* Adjust the margin between the buttons */
+    .mr-2 {
+        margin-right: 0.5rem; /* Small space between the buttons */
+    }
+</style>
